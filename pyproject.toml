@@ -1,11 +1,16 @@
 [project]
 name = "pytictactoe"
 version = "0.1.0"
+description = "Tic-Tac-Toe game with a Qt GUI"
+readme = "README.md"
 authors = [
     { name = "Hendrix Demers", email = "hendrix.demers@mail.mcgill.ca" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "pyside6>=6.12.1",
+    "qtpy>=2.4.3",
+]
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
@@ -16,8 +21,30 @@ module-name = "pytictactoe"
 module-root = ""
 
 [tool.isort]
-src_paths = ["app", "hdtools", "tests"]
+src_paths = ["pytictactoe", "tests"]
 import_heading_stdlib = "Standard library modules."
 import_heading_firstparty = "Project modules."
 import_heading_thirdparty = "Third party modules."
 import_heading_localfolder = "Local modules."
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-qt>=4.5.0",
+]
+docs = [
+    "pydata-sphinx-theme>=0.26.0",
+    "sphinx>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+
+[tool.coverage.run]
+source = ["pytictactoe"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
