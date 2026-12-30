@@ -40,7 +40,7 @@ from email.message import Message
 fake = Message()
 fake["Name"] = "other-name"
 fake["Version"] = "9.8.7"
-fake["Author-email"] = "Ada Example <ada@example.com>"
+fake["Author-email"] = "Ada Example <ada@example.com>, Bob Example <bob@example.com>"
 importlib.metadata.metadata = lambda name: fake
 
 import pytictactoe as p
@@ -68,7 +68,7 @@ def test_value_is_the_one_of_the_project(name: str, expected: str) -> None:
 
 
 def test_values_are_not_hardcoded() -> None:
-    """The values follow the metadata, so a copy in the code cannot become outdated."""
+    """The values follow the metadata, and the author is the first one if there are several."""
     # A new interpreter is needed because the package is already imported in this one.
     result = subprocess.run(
         [sys.executable, "-c", FAKE_METADATA_CODE], capture_output=True, text=True, check=True

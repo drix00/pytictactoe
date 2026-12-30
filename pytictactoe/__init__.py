@@ -17,7 +17,7 @@ The rules are in :py:mod:`pytictactoe.engine`, which does not depend on Qt, and 
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
-from email.utils import parseaddr
+from email.utils import getaddresses
 from importlib.metadata import metadata
 
 # Third party modules.
@@ -35,5 +35,5 @@ __project_name__ = _metadata["Name"]
 
 __version__ = _metadata["Version"]
 
-# The name and the email are stored together, as "Name <email>".
-__author__, __email__ = parseaddr(_metadata["Author-email"])
+# The authors are stored together, as "Name <email>, Name <email>". Only the first is used.
+__author__, __email__ = getaddresses([_metadata["Author-email"]])[0]
