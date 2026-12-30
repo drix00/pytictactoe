@@ -18,7 +18,7 @@ The rules are in :py:mod:`pytictactoe.engine`, which does not depend on Qt, and 
 
 # Standard library modules.
 from email.utils import getaddresses
-from importlib.metadata import metadata
+from importlib.metadata import PackageNotFoundError, metadata
 
 # Third party modules.
 
@@ -29,11 +29,22 @@ from importlib.metadata import metadata
 # Globals and constants variables.
 
 # Read from the installed package, so the values are written only in pyproject.toml.
-_metadata = metadata("pytictactoe")
+try:
+    _metadata = metadata("pytictactoe")
+except PackageNotFoundError:
+    # These values are only informative, so the game must start without them. This happens in a
+    # source checkout that is not installed, or in a frozen build made without the metadata.
+    __project_name__ = "pytictactoe"
 
-__project_name__ = _metadata["Name"]
+    __version__ = "unknown"
 
-__version__ = _metadata["Version"]
+    __author__ = "unknown"
 
-# The authors are stored together, as "Name <email>, Name <email>". Only the first is used.
-__author__, __email__ = getaddresses([_metadata["Author-email"]])[0]
+    __email__ = "unknown"
+else:
+    __project_name__ = _metadata["Name"]
+
+    __version__ = _metadata["Version"]
+
+    # The authors are stored together, as "Name <email>, Name <email>". Only the first is used.
+    __author__, __email__ = getaddresses([_metadata["Author-email"]])[0]

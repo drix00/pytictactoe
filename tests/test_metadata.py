@@ -47,6 +47,19 @@ import pytictactoe as p
 print(p.__project_name__, p.__version__, p.__author__, p.__email__, sep="|")
 """
 
+# Prints the four values while the package metadata cannot be found.
+MISSING_METADATA_CODE = """
+import importlib.metadata
+
+def raise_not_found(name):
+    raise importlib.metadata.PackageNotFoundError(name)
+
+importlib.metadata.metadata = raise_not_found
+
+import pytictactoe as p
+print(p.__project_name__, p.__version__, p.__author__, p.__email__, sep="|")
+"""
+
 
 @pytest.mark.parametrize(
     ("name", "expected"),
@@ -75,3 +88,14 @@ def test_values_are_not_hardcoded() -> None:
     )
 
     assert result.stdout.strip() == "other-name|9.8.7|Ada Example|ada@example.com"
+
+
+def test_package_can_be_imported_without_metadata() -> None:
+    """The game must start from a source checkout or a frozen build that has no metadata."""
+    # No check=True, so a failure shows the error of the interpreter.
+    result = subprocess.run(
+        [sys.executable, "-c", MISSING_METADATA_CODE], capture_output=True, text=True
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "pytictactoe|unknown|unknown|unknown"
