@@ -128,3 +128,28 @@ def test_board_is_full_after_nine_marks() -> None:
         board.place(*divmod(index, 3), Player.X)
 
     assert board.is_full()
+
+
+def test_empty_cells() -> None:
+    """The empty cells are listed row by row."""
+    board = Board()
+    assert board.empty_cells() == [(row, column) for row in range(3) for column in range(3)]
+
+    board.place(0, 0, Player.X)
+    board.place(1, 2, Player.O)
+
+    assert board.empty_cells() == [(0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (2, 1), (2, 2)]
+
+
+def test_copy_is_independent() -> None:
+    """A copy has the same marks, and the two boards then change separately."""
+    board = Board()
+    board.place(0, 0, Player.X)
+
+    copy = board.copy()
+    copy.place(1, 1, Player.O)
+    board.place(2, 2, Player.O)
+
+    assert copy.get(0, 0) is Player.X
+    assert copy.get(2, 2) is None
+    assert board.get(1, 1) is None

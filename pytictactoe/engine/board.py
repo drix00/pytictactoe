@@ -89,6 +89,29 @@ class Board:
             raise ValueError(f"Cell ({row}, {column}) is already occupied.")
         self._marks[row, column] = player
 
+    def empty_cells(self) -> list[Cell]:
+        """
+        List the cells without a mark.
+
+        :return: the cells, row by row.
+        """
+        return [
+            (row, column)
+            for row in range(BOARD_SIZE)
+            for column in range(BOARD_SIZE)
+            if (row, column) not in self._marks
+        ]
+
+    def copy(self) -> "Board":
+        """
+        Copy the board.
+
+        :return: a board with the same marks, which can change without changing this one.
+        """
+        board = Board()
+        board._marks = self._marks.copy()
+        return board
+
     def is_full(self) -> bool:
         """
         Check if all the cells are marked.

@@ -172,3 +172,13 @@ def test_engine_does_not_load_qt() -> None:
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
 
     assert result.stdout.strip() == "[]"
+
+
+def test_board_is_a_copy() -> None:
+    """The board shows the marks, but it cannot be used to play against the rules."""
+    game = play([(0, 0)])
+
+    game.board.place(1, 1, Player.X)
+
+    assert game.board.get(0, 0) is Player.X
+    assert game.mark_at(1, 1) is None
