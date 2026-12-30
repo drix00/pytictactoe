@@ -2,10 +2,13 @@
 # -*- coding: utf-8 -*-
 
 """
-.. py:currentmodule:: __init__.py
+.. py:currentmodule:: pytictactoe
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
 
-Description
+Tic-Tac-Toe game for two players on the same computer.
+
+The rules are in :py:mod:`pytictactoe.engine`, which does not depend on Qt, and the window is in
+:py:mod:`pytictactoe.gui`. This module gives the project information written in ``pyproject.toml``.
 """
 
 # Copyright 2026 Hendrix Demers
@@ -14,7 +17,8 @@ Description
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
-from importlib.metadata import version
+from email.utils import parseaddr
+from importlib.metadata import metadata
 
 # Third party modules.
 
@@ -23,11 +27,13 @@ from importlib.metadata import version
 # Project modules.
 
 # Globals and constants variables.
-__author__ = """Hendrix Demers"""
 
-__email__ = 'hendrix.demers@mail.mcgill.ca'
+# Read from the installed package, so the values are written only in pyproject.toml.
+_metadata = metadata("pytictactoe")
 
-# Read from the installed package, so the number is written only in pyproject.toml.
-__version__ = version("pytictactoe")
+__project_name__ = _metadata["Name"]
 
-__project_name__ = "pytictactoe"
+__version__ = _metadata["Version"]
+
+# The name and the email are stored together, as "Name <email>".
+__author__, __email__ = parseaddr(_metadata["Author-email"])
