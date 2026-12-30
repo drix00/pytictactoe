@@ -1,0 +1,120 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+"""
+.. py:currentmodule:: pytictactoe.gui.board_widget
+.. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
+
+Widget that shows the board and reports the clicks on its cells.
+"""
+
+# Copyright 2026 Hendrix Demers
+#
+# Licensed under the MIT License. See the LICENSE file in the project root.
+# SPDX-License-Identifier: MIT
+
+# Standard library modules.
+
+# Third party modules.
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import QGridLayout, QPushButton, QSizePolicy, QWidget
+
+# Local modules.
+
+# Project modules.
+from pytictactoe.engine import BOARD_SIZE, Cell, Line, Player
+
+# Globals and constants variables.
+CELL_SIZE = 100
+
+CELL_STYLE = "font-size: 48px; font-weight: bold;"
+
+# Both colors are set to stay readable with light and dark system themes.
+HIGHLIGHT_STYLE = CELL_STYLE + " background-color: #2e7d32; color: white;"
+
+
+class BoardWidget(QWidget):
+    """
+    Grid of buttons, one for each cell.
+
+    The widget does not know the rules: it emits ``cell_clicked`` with the row and the
+    column of any clicked cell, and shows what it is told to show.
+    """
+
+    cell_clicked = Signal(int, int)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        """
+        Create an empty board.
+
+        :param parent: the parent widget, if any.
+        """
+        super().__init__(parent)
+        self._buttons: dict[Cell, QPushButton] = {}
+        self._highlighted: frozenset[Cell] = frozenset()
+        layout = QGridLayout(self)
+        for row in range(BOARD_SIZE):
+            for column in range(BOARD_SIZE):
+                button = self._create_button(row, column)
+                self._buttons[row, column] = button
+                layout.addWidget(button, row, column)
+                self.set_mark(row, column, None)
+        self.highlight(None)
+
+    def button(self, row: int, column: int) -> QPushButton:
+        """
+        Get the button of a cell.
+
+        :param row: row of the cell, from 0 to 2.
+        :param column: column of the cell, from 0 to 2.
+        :return: the button.
+        """
+        return self._buttons[row, column]
+
+    def set_mark(self, row: int, column: int, player: Player | None) -> None:
+        """
+        Show the content of a cell.
+
+        :param row: row of the cell, from 0 to 2.
+        :param column: column of the cell, from 0 to 2.
+        :param player: the player who marked the cell, or None if it is empty.
+        """
+        mark = "" if player is None else player.value
+        button = self._buttons[row, column]
+        button.setText(mark)
+        # Screen readers have nothing to read on an empty button.
+        button.setAccessibleName(f"Row {row + 1}, column {column + 1}: {mark or 'empty'}")
+
+    def highlight(self, line: Line | None) -> None:
+        """
+        Highlight a line, and only this line.
+
+        :param line: the cells to highlight, or None to remove the highlight.
+        """
+        self._highlighted = frozenset(line or ())
+        for cell, button in self._buttons.items():
+            button.setStyleSheet(HIGHLIGHT_STYLE if cell in self._highlighted else CELL_STYLE)
+
+    def is_highlighted(self, row: int, column: int) -> bool:
+        """
+        Check if a cell is highlighted.
+
+        :param row: row of the cell, from 0 to 2.
+        :param column: column of the cell, from 0 to 2.
+        :return: True if the cell is highlighted.
+        """
+        return (row, column) in self._highlighted
+
+    def _create_button(self, row: int, column: int) -> QPushButton:
+        """
+        Create the button of a cell and connect its click.
+
+        :param row: row of the cell, from 0 to 2.
+        :param column: column of the cell, from 0 to 2.
+        :return: the button.
+        """
+        button = QPushButton(self)
+        button.setMinimumSize(CELL_SIZE, CELL_SIZE)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        button.clicked.connect(lambda: self.cell_clicked.emit(row, column))
+        return button

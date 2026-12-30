@@ -2,8 +2,6 @@
 
 A Tic-Tac-Toe game for two players on the same computer, written in Python with a Qt GUI.
 
-> The game is under development: the game engine and the GUI are not available yet.
-
 ## Rules of the game
 
 1. The game is played by two players on a grid of 3 rows and 3 columns, which starts empty.
@@ -38,6 +36,16 @@ uv sync
 ```
 
 The GUI uses [QtPy](https://github.com/spyder-ide/qtpy), with PySide6 as the default Qt binding.
+
+## Playing
+
+```shell
+uv run pytictactoe
+```
+
+`uv run python -m pytictactoe` does the same. Click an empty cell to place your mark. The winning
+line is highlighted, and **New Game** starts another round. The score is kept until you close the
+window; a round that you abandon is not counted.
 
 ## Development
 
