@@ -1,0 +1,122 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+"""
+.. py:currentmodule:: pytictactoe.engine.board
+.. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
+
+Players and the board on which they place their marks.
+"""
+
+# Copyright 2026 Hendrix Demers
+#
+# Licensed under the MIT License. See the LICENSE file in the project root.
+# SPDX-License-Identifier: MIT
+
+# Standard library modules.
+from enum import Enum
+
+# Third party modules.
+
+# Local modules.
+
+# Project modules.
+
+# Globals and constants variables.
+type Cell = tuple[int, int]
+
+type Line = tuple[Cell, Cell, Cell]
+
+BOARD_SIZE = 3
+
+WINNING_LINES: tuple[Line, ...] = (
+    ((0, 0), (0, 1), (0, 2)),
+    ((1, 0), (1, 1), (1, 2)),
+    ((2, 0), (2, 1), (2, 2)),
+    ((0, 0), (1, 0), (2, 0)),
+    ((0, 1), (1, 1), (2, 1)),
+    ((0, 2), (1, 2), (2, 2)),
+    ((0, 0), (1, 1), (2, 2)),
+    ((0, 2), (1, 1), (2, 0)),
+)
+
+
+class Player(Enum):
+    """A player, whose value is the mark they place."""
+
+    X = "X"
+    O = "O"
+
+    @property
+    def opponent(self) -> "Player":
+        """
+        The other player.
+
+        :return: O for X, and X for O.
+        """
+        return Player.O if self is Player.X else Player.X
+
+
+class Board:
+    """A grid of 3 rows and 3 columns, numbered from 0 at the top left."""
+
+    def __init__(self) -> None:
+        """Create an empty board."""
+        self._marks: dict[Cell, Player] = {}
+
+    def get(self, row: int, column: int) -> Player | None:
+        """
+        Get the mark in a cell.
+
+        :param row: row of the cell, from 0 to 2.
+        :param column: column of the cell, from 0 to 2.
+        :return: the player who marked the cell, or None if it is empty.
+        :raises ValueError: if the cell is outside the board.
+        """
+        self._check_cell(row, column)
+        return self._marks.get((row, column))
+
+    def place(self, row: int, column: int, player: Player) -> None:
+        """
+        Place a mark in an empty cell.
+
+        :param row: row of the cell, from 0 to 2.
+        :param column: column of the cell, from 0 to 2.
+        :param player: the player whose mark is placed.
+        :raises ValueError: if the cell is outside the board or occupied.
+        """
+        if self.get(row, column) is not None:
+            raise ValueError(f"Cell ({row}, {column}) is already occupied.")
+        self._marks[row, column] = player
+
+    def is_full(self) -> bool:
+        """
+        Check if all the cells are marked.
+
+        :return: True if there is no empty cell.
+        """
+        return len(self._marks) == BOARD_SIZE**2
+
+    def winning_line(self) -> Line | None:
+        """
+        Find a line filled by one player.
+
+        :return: the three cells of the line, or None if there is no such line.
+        """
+        for line in WINNING_LINES:
+            marks = {self._marks.get(cell) for cell in line}
+            if len(marks) == 1 and None not in marks:
+                return line
+        return None
+
+    @staticmethod
+    def _check_cell(row: int, column: int) -> None:
+        """
+        Refuse a cell that is not on the board.
+
+        :param row: row of the cell.
+        :param column: column of the cell.
+        :raises ValueError: if the cell is outside the board.
+        """
+        if not (0 <= row < BOARD_SIZE and 0 <= column < BOARD_SIZE):
+            raise ValueError(f"Cell ({row}, {column}) is outside the board.")
