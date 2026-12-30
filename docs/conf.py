@@ -35,6 +35,9 @@ version = release
 
 extensions = ["myst_parser", "sphinx.ext.autodoc", "sphinx.ext.viewcode"]
 
+# Without this, MyST prints definition lists as plain text and gives no warning.
+myst_enable_extensions = ["deflist"]
+
 exclude_patterns = ["_build"]
 
 autodoc_member_order = "bysource"
