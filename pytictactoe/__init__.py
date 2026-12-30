@@ -14,6 +14,7 @@ Description
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+from importlib.metadata import version
 
 # Third party modules.
 
@@ -22,3 +23,11 @@ Description
 # Project modules.
 
 # Globals and constants variables.
+__author__ = """Hendrix Demers"""
+
+__email__ = 'hendrix.demers@mail.mcgill.ca'
+
+# Read from the installed package, so the number is written only in pyproject.toml.
+__version__ = version("pytictactoe")
+
+__project_name__ = "pytictactoe"

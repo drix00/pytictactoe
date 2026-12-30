@@ -14,13 +14,13 @@ Sphinx configuration.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
-from importlib.metadata import version as package_version
 
 # Third party modules.
 
 # Local modules.
 
 # Project modules.
+from pytictactoe import __version__
 
 # Globals and constants variables.
 project = "PyTicTacToe"
@@ -29,7 +29,7 @@ author = "Hendrix Demers"
 
 copyright = "2026, Hendrix Demers"
 
-release = package_version("pytictactoe")
+release = __version__
 
 version = release
 
