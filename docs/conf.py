@@ -20,14 +20,15 @@ Sphinx configuration.
 # Local modules.
 
 # Project modules.
-from pytictactoe import __version__
+from pytictactoe import __author__, __project_name__, __version__
 
 # Globals and constants variables.
-project = "PyTicTacToe"
+project = __project_name__
 
-author = "Hendrix Demers"
+author = __author__
 
-copyright = "2026, Hendrix Demers"
+# The year of the first version, as in LICENSE. It is not in pyproject.toml.
+copyright = f"2026, {__author__}"
 
 release = __version__
 

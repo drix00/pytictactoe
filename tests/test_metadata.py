@@ -14,6 +14,7 @@ Tests of the project information available in the code.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+import runpy
 import subprocess
 import sys
 import tomllib
@@ -28,7 +29,9 @@ import pytest
 import pytictactoe
 
 # Globals and constants variables.
-PYPROJECT_PATH = Path(__file__).parents[1] / "pyproject.toml"
+ROOT_PATH = Path(__file__).parents[1]
+
+PYPROJECT_PATH = ROOT_PATH / "pyproject.toml"
 
 PROJECT = tomllib.loads(PYPROJECT_PATH.read_text(encoding="utf-8"))["project"]
 
@@ -99,3 +102,15 @@ def test_package_can_be_imported_without_metadata() -> None:
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "pytictactoe|unknown|unknown|unknown"
+
+
+def test_documentation_uses_the_project_values() -> None:
+    """The Sphinx configuration shows the values written in pyproject.toml."""
+    author = PROJECT["authors"][0]["name"]
+
+    config = runpy.run_path(str(ROOT_PATH / "docs" / "conf.py"))
+
+    assert config["project"] == PROJECT["name"]
+    assert config["release"] == PROJECT["version"]
+    assert config["author"] == author
+    assert config["copyright"] == f"2026, {author}"
