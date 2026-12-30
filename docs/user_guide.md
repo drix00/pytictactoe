@@ -4,7 +4,7 @@
 
 ```{include} ../README.md
 :start-after: "## Installation"
-:end-before: "## Playing"
+:end-before: "## Running the application"
 ```
 
 Start the game with:
