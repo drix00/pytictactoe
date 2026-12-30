@@ -39,7 +39,8 @@ extensions = ["myst_parser", "sphinx.ext.autodoc", "sphinx.ext.viewcode"]
 # Without this, MyST prints definition lists as plain text and gives no warning.
 myst_enable_extensions = ["deflist"]
 
-exclude_patterns = ["_build"]
+# readme.rst is shown in the first page, so it must not also be a page of its own.
+exclude_patterns = ["_build", "readme.rst"]
 
 autodoc_member_order = "bysource"
 

@@ -32,6 +32,7 @@ import_heading_localfolder = "Local modules."
 
 [dependency-groups]
 dev = [
+    "pycodestyle>=2.15.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-qt>=4.5.0",
