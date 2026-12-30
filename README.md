@@ -37,23 +37,55 @@ uv sync
 
 The GUI uses [QtPy](https://github.com/spyder-ide/qtpy), with PySide6 as the default Qt binding.
 
-## Playing
+## Running the application
+
+From the project folder:
 
 ```shell
 uv run pytictactoe
 ```
 
-`uv run python -m pytictactoe` does the same. Click an empty cell to place your mark. The winning
-line is highlighted, and **New Game** starts another round. The score is kept until you close the
-window; a round that you abandon is not counted.
+or, equivalently:
 
-## Development
+```shell
+uv run python -m pytictactoe
+```
 
-Run the tests with the coverage report:
+Click an empty cell to place your mark. The winning line is highlighted, and **New Game** starts
+another round. The score is kept until you close the window; a round that you abandon is not counted.
+
+## Running the tests
+
+Run all the tests:
+
+```shell
+uv run pytest
+```
+
+Add the coverage report:
 
 ```shell
 uv run pytest --cov=pytictactoe
 ```
+
+Run only the tests of the game engine, or only those of the GUI:
+
+```shell
+uv run pytest tests/engine
+uv run pytest tests/gui
+```
+
+## Generating the documentation
+
+The documentation is written with [Sphinx](https://www.sphinx-doc.org/). uv installs the tools it
+needs from the `docs` dependency group:
+
+```shell
+uv run --group docs sphinx-build -W -b html docs docs/_build/html
+```
+
+Then open `docs/_build/html/index.html` in a browser. The `-W` option makes the build fail on any
+warning, as in the continuous integration.
 
 ## License
 
