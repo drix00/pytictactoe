@@ -55,6 +55,12 @@ Run the tests with the coverage report:
 uv run pytest --cov=pytictactoe
 ```
 
+Build the documentation, then open `docs/_build/html/index.html`:
+
+```shell
+uv run --group docs sphinx-build -W -b html docs docs/_build/html
+```
+
 ## License
 
 MIT License, see [LICENSE](LICENSE).
