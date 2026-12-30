@@ -89,4 +89,4 @@ warning, as in the continuous integration.
 
 ## License
 
-MIT License, see [LICENSE](LICENSE).
+MIT License, see [LICENSE](https://github.com/drix00/pytictactoe/blob/main/LICENSE).
