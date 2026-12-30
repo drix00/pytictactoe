@@ -23,11 +23,3 @@ Tests for the :py:mod:`pytictactoe.engine` package.
 # Project modules.
 
 # Globals and constants variables.
-
-
-def test_is_discovered():
-    """
-    Test used to validate the file is included in the tests
-    by the test framework.
-    """
-    assert True

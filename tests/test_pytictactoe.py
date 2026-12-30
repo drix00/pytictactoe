@@ -69,14 +69,6 @@ print(p.__project_name__, p.__version__, p.__author__, p.__email__, sep="|")
 """
 
 
-def test_is_discovered():
-    """
-    Test used to validate the file is included in the tests
-    by the test framework.
-    """
-    assert True
-
-
 def test_tests_layout_matches_source():
     # verify that this file is - itself - in tests/
     this_files_path = Path(__file__)
