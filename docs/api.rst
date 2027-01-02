@@ -49,6 +49,10 @@ GUI
    :members:
    :show-inheritance:
 
+.. automodule:: pytictactoe.gui.game_log_widget
+   :members:
+   :show-inheritance:
+
 .. automodule:: pytictactoe.gui.main_window
    :members:
    :show-inheritance:

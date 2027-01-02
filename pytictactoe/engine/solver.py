@@ -39,6 +39,19 @@ class Prediction:
     winner: Player | None
     moves_left: int
 
+    def __str__(self) -> str:
+        """
+        Describe the end of the game.
+
+        :return: a short text, such as ``X wins in 4 moves``.
+        """
+        if self.winner is None:
+            return "draw"
+        if self.moves_left == 0:
+            return f"{self.winner.value} won"
+        plural = "" if self.moves_left == 1 else "s"
+        return f"{self.winner.value} wins in {self.moves_left} move{plural}"
+
 
 class Solver:
     """

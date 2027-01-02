@@ -12,7 +12,8 @@ engine does not know that the GUI exists. The module `pytictactoe.analysis`, whi
 
 `pytictactoe.gui`
 : The Qt window. `BoardWidget` shows the cells and reports the clicks. `SettingsWidget` gives the
-  opponent, and `ScoreLabel` keeps the score. `MainWindow` connects them to the engine.
+  opponent, and `ScoreLabel` keeps the score. `GameLogWidget` shows the
+  moves and the prediction, and copies or saves the game. `MainWindow` connects them to the engine.
 
 ## What happens on a click
 
