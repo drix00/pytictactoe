@@ -32,7 +32,10 @@ import_heading_localfolder = "Local modules."
 
 [dependency-groups]
 dev = [
-    "pycodestyle>=2.15.0",
+    "flake8>=7.5.0",
+    "flake8-annotations>=3.3.2",
+    "flake8-docstrings>=1.7.0",
+    "pep8-naming>=0.15.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-qt>=4.5.0",

@@ -78,6 +78,23 @@ uv run pytest tests/engine
 uv run pytest tests/gui
 ```
 
+## Checking the code
+
+Check the style with [flake8](https://flake8.pycqa.org/), as in the continuous integration:
+
+```shell
+uv run flake8 pytictactoe tests
+```
+
+flake8 runs these tools, and its settings are in `setup.cfg`:
+
+- `pycodestyle`: the PEP 8 style;
+- `pyflakes`: mistakes, such as unused imports;
+- `mccabe`: functions that are too complex;
+- `flake8-docstrings`: missing or badly formatted docstrings;
+- `pep8-naming`: the names of the classes, functions and variables;
+- `flake8-annotations`: missing type hints.
+
 ## Generating the documentation
 
 The documentation is written with [Sphinx](https://www.sphinx-doc.org/). uv installs the tools it

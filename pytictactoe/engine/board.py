@@ -45,7 +45,8 @@ class Player(Enum):
     """A player, whose value is the mark they place."""
 
     X = "X"
-    O = "O"
+    # It cannot be mistaken for a zero here, as it is the mark of the player.
+    O = "O"  # noqa: E741
 
     @property
     def opponent(self) -> "Player":

@@ -70,10 +70,16 @@ def get_current_module_path(module_path: str, relative_path: str = "") -> Path:
     return file_path
 
 
-def time_function[**P, R](function: Callable[P, R]) -> Callable[P, R]:
-    """Print the time taken by each call of the decorated function."""
+# pydocstyle does not understand the type parameters, and misses the docstring.
+def time_function[**P, R](function: Callable[P, R]) -> Callable[P, R]:  # noqa: D103
+    """
+    Print the time taken by each call of the decorated function.
+
+    :param function: the function to measure.
+    :return: a function that does the same, and prints its time after each call.
+    """
     @wraps(function)
-    def measure_elapse_time(*args: P.args, **kwargs: P.kwargs) -> R:
+    def measure_elapse_time(*args: P.args, **kwargs: P.kwargs) -> R:  # noqa: D103
         time_start_s = time.perf_counter()
         results = function(*args, **kwargs)
         time_end_s = time.perf_counter()
