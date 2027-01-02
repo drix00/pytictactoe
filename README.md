@@ -1,6 +1,7 @@
 # PyTicTacToe
 
-A Tic-Tac-Toe game for two players on the same computer, written in Python with a Qt GUI.
+A Tic-Tac-Toe game for two players on the same computer, or for one player against the computer,
+written in Python with a Qt GUI.
 
 ## Rules of the game
 
@@ -52,7 +53,9 @@ uv run python -m pytictactoe
 ```
 
 Click an empty cell to place your mark. The winning line is highlighted, and **New Game** starts
-another round. The score is kept until you close the window; a round that you abandon is not counted.
+another round. To play against the computer, change the opponent at the top of the window, then choose
+the difficulty and your mark. The [user guide](https://github.com/drix00/pytictactoe/blob/main/docs/user_guide.md)
+gives the details.
 
 ## Running the tests
 

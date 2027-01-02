@@ -5,11 +5,12 @@ engine does not know that the GUI exists.
 
 `pytictactoe.engine`
 : The rules, in pure Python. `Board` stores the marks and finds the winning line. `Game` manages the
-  turns, refuses invalid moves and gives the result. A test checks that the engine does not load Qt.
+  turns, refuses invalid moves and gives the result. `choose_move` chooses a cell for the computer,
+  but does not play it. A test checks that the engine does not load Qt.
 
 `pytictactoe.gui`
-: The Qt window. `BoardWidget` shows the cells and reports the clicks. `MainWindow` connects it to
-  the engine, and keeps the score.
+: The Qt window. `BoardWidget` shows the cells and reports the clicks. `SettingsWidget` gives the
+  opponent. `MainWindow` connects them to the engine, and keeps the score.
 
 ## What happens on a click
 
@@ -20,8 +21,14 @@ engine does not know that the GUI exists.
 4. Otherwise, the window updates the score if the round is over, and shows the new state of the
    game.
 
-The GUI never decides if a move is valid or who won. Another interface, or a computer opponent, can
-use the engine as it is.
+## When the computer plays
+
+After each move and each new round, `MainWindow` checks if it is the turn of the computer. If so, it
+starts a timer, and ignores the clicks until the computer has played. At the end of the pause, it
+gives a copy of the board to `choose_move`, and plays the answer with `Game.play`, like a click. A new
+round or a changed setting stops the timer, so that a late move is never played in the wrong round.
+
+The GUI never decides if a move is valid or who won, so another interface can use the engine as it is.
 
 ## Qt binding
 
