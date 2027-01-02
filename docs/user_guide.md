@@ -29,7 +29,7 @@ The settings are at the top of the window:
 
 A change of any setting starts a new round and resets the score.
 
-The settings, and the size and the position of the window, are kept for the next time you start the
+The settings, the options of the game log, and the size and the position of the window, are kept for the next time you start the
 game. They are in the file `pytictactoe.ini`, which you can delete to get the default ones again:
 
 - Windows: `%APPDATA%\pytictactoe\pytictactoe.ini`
@@ -51,6 +51,27 @@ game. They are in the file `pytictactoe.ini`, which you can delete to get the de
   counted.
 - The score is shown under the board. It is lost when you change a setting or close the
   window.
+
+## Follow and save the game
+
+```{image} images/log.png
+:alt: Game window with the moves of the round and the predicted result under the board
+:width: 400px
+```
+
+Two options under the score show more about the round. They are off by default:
+
+- **Moves:** the moves of the round, in the [notation](notation.md) of the project.
+- **Prediction:** the result if both players play their best from now on. If the moves are also shown, a
+  `?` marks each mistake. It gives hints, so you may prefer to use it after the round.
+
+Two buttons keep the game, with the names of the players and its result:
+
+- **Copy the game** puts the log in the clipboard.
+- **Save the game** writes it in a text file, which the command `pytictactoe-analyze game` can
+  [study](analysis.md).
+
+The mistakes are marked in the log only if the prediction is shown.
 
 ## Use another Qt binding
 

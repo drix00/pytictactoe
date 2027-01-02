@@ -22,8 +22,9 @@ from qtpy.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidge
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine import BOARD_SIZE, Game, GameStatus, InvalidMoveError, Player, choose_move
+from pytictactoe.engine import BOARD_SIZE, Game, GameLog, GameStatus, InvalidMoveError, Player, choose_move
 from pytictactoe.gui.board_widget import BoardWidget
+from pytictactoe.gui.game_log_widget import GameLogWidget
 from pytictactoe.gui.score_label import ScoreLabel
 from pytictactoe.gui.settings_widget import SettingsWidget
 
@@ -33,7 +34,8 @@ from pytictactoe.gui.settings_widget import SettingsWidget
 COMPUTER_DELAY_MS = 500
 
 
-class MainWindow(QMainWindow):
+# The window needs an attribute for each of its widgets, which is not a sign of a class that does too much.
+class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
     """Window that sends the clicks to the game engine and shows its state."""
 
     def __init__(self, parent: QWidget | None = None, storage: QSettings | None = None) -> None:
@@ -60,6 +62,7 @@ class MainWindow(QMainWindow):
         self.board = BoardWidget()
         self.board.cell_clicked.connect(self._play_person)
         self.score_label = ScoreLabel()
+        self.game_log = GameLogWidget(storage=storage)
         self.new_game_button = QPushButton("&New Game")
         # pylint does not see that the compiled Qt signals have a connect method.
         self.new_game_button.clicked.connect(self._start_new_game)  # pylint: disable=no-member
@@ -78,6 +81,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.status_label)
         layout.addWidget(self.board, stretch=1)
         layout.addWidget(self.score_label)
+        layout.addWidget(self.game_log)
         layout.addWidget(self.new_game_button)
         self.setCentralWidget(central)
 
@@ -154,6 +158,19 @@ class MainWindow(QMainWindow):
                 self.board.set_mark(row, column, self._game.mark_at(row, column))
         self.board.highlight(self._game.winning_line)
         self.status_label.setText(self._status_text())
+        self.game_log.show_log(GameLog(self._game.moves, self._log_tags()))
+
+    def _log_tags(self) -> dict[str, str]:
+        """
+        Name the players in the game log.
+
+        :return: the name for each mark, with the level of the computer, or nothing with two persons.
+        """
+        computer = self.settings.computer
+        if computer is None:
+            return {}
+        names = {computer: f"{self._name(computer)}, {self.settings.difficulty.value}"}
+        return {player.value: names.get(player, self._name(player)) for player in Player}
 
     def _name(self, player: Player) -> str:
         """

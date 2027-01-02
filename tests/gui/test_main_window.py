@@ -364,3 +364,41 @@ def test_computer_starts_with_the_saved_settings(qtbot: QtBot, tmp_path: Path) -
     assert window.status_label.text() == "Computer to play"
     wait_for_computer(qtbot, window)
     assert sorted(marks(window)) == sorted("X........")
+
+
+def test_moves_are_shown(qtbot: QtBot, window: MainWindow) -> None:
+    """
+    The log follows the round, and a new game empties it without changing the options.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    :param window: the window under test.
+    """
+    click(qtbot, window, X_WINS)
+    score = window.score_label.text()
+
+    window.game_log.moves_box.setChecked(True)
+    assert window.game_log.label.text() == "1. a0 a1 2. b0 b1 3. c0# 1-0"
+    assert window.score_label.text() == score
+
+    qtbot.mouseClick(window.new_game_button, Qt.MouseButton.LeftButton)
+    assert window.game_log.label.text() == "*"
+
+
+@pytest.mark.parametrize(
+    ("mark", "names"), [("X", '[X "You"]\n[O "Computer, Hard"]\n'), ("O", '[X "Computer, Hard"]\n[O "You"]\n')]
+)
+def test_log_names_the_players(qtbot: QtBot, window: MainWindow, mark: str, names: str) -> None:
+    """
+    The log of a game against the computer says who played, and at which level.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    :param window: the window under test.
+    :param mark: the mark of the person.
+    :param names: the expected start of the log.
+    """
+    click(qtbot, window, [(0, 0)])
+    assert window.game_log.log_text().startswith('[Result "*"]\n')
+
+    choose_computer(window, mark)
+
+    assert window.game_log.log_text().startswith(names)

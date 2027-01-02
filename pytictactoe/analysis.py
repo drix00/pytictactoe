@@ -26,7 +26,7 @@ from pathlib import Path
 
 # Project modules.
 from pytictactoe.engine import (
-    BOARD_SIZE, Board, Difficulty, GameLog, NotationError, Player, Prediction, Solver, all_positions, canonical,
+    BOARD_SIZE, Board, Difficulty, GameLog, NotationError, Player, Solver, all_positions, canonical,
     count_games, format_cell, format_log, format_position, parse_log, parse_position, result_chances,
 )
 
@@ -68,13 +68,13 @@ def describe_position(board: Board) -> str:
     :return: the board, the predicted result, the best moves, and the result after each move.
     """
     solver = Solver()
-    result = _describe(solver.predict(board))
+    result = str(solver.predict(board))
     if board.is_over():
         return f"{_draw(board)}\n\nThe game is over: {result}"
     rows = [("Move", "Result with perfect play")]
     for cell, prediction in solver.evaluate_moves(board).items():
         mark = "?" if solver.is_mistake(board, cell) else ""
-        rows.append((format_cell(cell) + mark, _describe(prediction)))
+        rows.append((format_cell(cell) + mark, str(prediction)))
     best_moves = " ".join(format_cell(cell) for cell in solver.best_moves(board))
     summary = f"{board.next_player().value} to play: {result}\nBest moves: {best_moves}"
     return "\n\n".join((_draw(board), summary, _format_table(rows)))
@@ -89,12 +89,12 @@ def describe_game(log: GameLog) -> str:
     """
     solver = Solver()
     board = Board()
-    rows = [("Move", "Player", "Cell", "Result with perfect play"), ("0", "", "", _describe(solver.predict(board)))]
+    rows = [("Move", "Player", "Cell", "Result with perfect play"), ("0", "", "", str(solver.predict(board)))]
     for number, cell in enumerate(log.moves, start=1):
         player = board.next_player()
         mark = "?" if solver.is_mistake(board, cell) else ""
         board = board.after(cell, player)
-        rows.append((str(number), player.value, format_cell(cell) + mark, _describe(solver.predict(board))))
+        rows.append((str(number), player.value, format_cell(cell) + mark, str(solver.predict(board))))
     return f"{format_log(log, solver)}\n{_format_table(rows)}"
 
 
@@ -167,21 +167,6 @@ def _create_parser() -> argparse.ArgumentParser:
     game.add_argument("file", type=Path, help="a text file with the log of the game")
     reports.add_parser("statistics", help="count all the games, and compare the levels of the computer")
     return parser
-
-
-def _describe(prediction: Prediction) -> str:
-    """
-    Describe the end of a game.
-
-    :param prediction: the winner and the number of moves left.
-    :return: a short text.
-    """
-    if prediction.winner is None:
-        return "draw"
-    if prediction.moves_left == 0:
-        return f"{prediction.winner.value} won"
-    plural = "" if prediction.moves_left == 1 else "s"
-    return f"{prediction.winner.value} wins in {prediction.moves_left} move{plural}"
 
 
 def _draw(board: Board) -> str:

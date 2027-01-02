@@ -81,6 +81,18 @@ def format_log(log: GameLog, solver: Solver | None = None) -> str:
     return "\n".join((*lines, "", _format_moves(game, solver), ""))
 
 
+def format_moves(log: GameLog, solver: Solver | None = None) -> str:
+    """
+    Write the moves of a game log, without its tags.
+
+    :param log: the log.
+    :param solver: used to mark the mistakes with ``?``, or None to not mark them.
+    :return: the numbered moves and the result, on one line.
+    :raises NotationError: if a move is against the rules.
+    """
+    return _format_moves(log.replay(), solver)
+
+
 def parse_log(text: str) -> GameLog:
     """
     Read a game log.

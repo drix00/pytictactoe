@@ -23,7 +23,7 @@ import pytest
 
 # Project modules.
 from pytictactoe.engine import (
-    Cell, Game, GameLog, GameStatus, NotationError, Player, Solver, format_log, parse_log,
+    Cell, Game, GameLog, GameStatus, NotationError, Player, Solver, format_log, format_moves, parse_log,
 )
 
 # Globals and constants variables.
@@ -174,3 +174,11 @@ def test_wrong_mistakes_are_refused(moves: str) -> None:
     """
     with pytest.raises(NotationError):
         parse_log(moves)
+
+
+def test_moves_without_tags() -> None:
+    """The moves can be written alone, with or without the mistakes."""
+    log = GameLog(X_WINS, {"X": "You"})
+
+    assert format_moves(log) == "1. a0 b0 2. b1 c2 3. a2 a1 4. c0# 1-0"
+    assert format_moves(log, Solver()) == "1. a0 b0? 2. b1 c2 3. a2 a1 4. c0# 1-0"

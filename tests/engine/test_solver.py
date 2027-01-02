@@ -163,3 +163,23 @@ def test_end_of_the_game(position: str) -> None:
         solver.best_moves(board)
     with pytest.raises(ValueError, match="over"):
         solver.is_mistake(board, (2, 2))
+
+
+@pytest.mark.parametrize(
+    ("prediction", "text"),
+    [
+        (Prediction(Player.X, 4), "X wins in 4 moves"),
+        (Prediction(Player.O, 1), "O wins in 1 move"),
+        (Prediction(Player.O, 0), "O won"),
+        (Prediction(None, 3), "draw"),
+        (Prediction(None, 0), "draw"),
+    ],
+)
+def test_text_of_a_prediction(prediction: Prediction, text: str) -> None:
+    """
+    The window and the command describe a prediction with the same words.
+
+    :param prediction: the prediction.
+    :param text: the expected text.
+    """
+    assert str(prediction) == text

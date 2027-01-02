@@ -25,7 +25,7 @@ from pytictactoe.engine.chances import result_chances
 from pytictactoe.engine.computer import Difficulty, choose_move, move_chances
 from pytictactoe.engine.enumeration import all_games, all_positions, canonical, count_games, symmetries
 from pytictactoe.engine.game import Game, GameStatus, InvalidMoveError
-from pytictactoe.engine.game_log import GameLog, format_log, parse_log
+from pytictactoe.engine.game_log import GameLog, format_log, format_moves, parse_log
 from pytictactoe.engine.notation import NotationError, format_cell, format_position, parse_cell, parse_position
 from pytictactoe.engine.solver import Prediction, Solver
 
@@ -51,6 +51,7 @@ __all__ = [
     "count_games",
     "format_cell",
     "format_log",
+    "format_moves",
     "format_position",
     "move_chances",
     "parse_cell",

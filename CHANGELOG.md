@@ -14,6 +14,8 @@ The notable changes of each version, the most recent first. The format follows
 - The list and the count of all the games and positions, with their symmetries, and the exact chances of
   each result between two levels of the computer, in the engine.
 - The command `pytictactoe-analyze`, to study a position, a game or the whole game in the terminal.
+- In the window, the moves of the round and the prediction of its result, which are hidden by default, and
+  buttons to copy or save the game.
 
 ### Changed
 
