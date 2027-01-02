@@ -153,3 +153,15 @@ def test_copy_is_independent() -> None:
     assert copy.get(0, 0) is Player.X
     assert copy.get(2, 2) is None
     assert board.get(1, 1) is None
+
+
+def test_next_player() -> None:
+    """The number of marks gives whose turn it is, because X starts and the players alternate."""
+    board = Board()
+    assert board.next_player() is Player.X
+
+    board.place(0, 0, Player.X)
+    assert board.next_player() is Player.O
+
+    board.place(1, 1, Player.O)
+    assert board.next_player() is Player.X

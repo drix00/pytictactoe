@@ -107,6 +107,24 @@ class Board:
             if (row, column) not in self._marks
         ]
 
+    def next_player(self) -> Player:
+        """
+        Find whose turn it is from the number of marks.
+
+        :return: the next player, supposing that X started and that the players alternated.
+        """
+        players = list(self._marks.values())
+        return Player.X if players.count(Player.X) == players.count(Player.O) else Player.O
+
+    def has_line(self, player: Player) -> bool:
+        """
+        Check if a player filled a line.
+
+        :param player: the player.
+        :return: True if at least one line has only marks of this player.
+        """
+        return any(all(self._marks.get(cell) is player for cell in line) for line in WINNING_LINES)
+
     def copy(self) -> "Board":
         """
         Copy the board.

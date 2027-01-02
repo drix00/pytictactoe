@@ -182,3 +182,14 @@ def test_board_is_a_copy() -> None:
 
     assert game.board.get(0, 0) is Player.X
     assert game.mark_at(1, 1) is None
+
+
+def test_moves_are_remembered() -> None:
+    """Only the valid moves are kept, in order, until the reset."""
+    game = play([(0, 0), (1, 1)])
+    with pytest.raises(InvalidMoveError):
+        game.play(1, 1)
+    assert game.moves == ((0, 0), (1, 1))
+
+    game.reset()
+    assert game.moves == ()
