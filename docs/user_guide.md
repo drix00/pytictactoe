@@ -13,10 +13,22 @@ Start the game with:
 uv run pytictactoe
 ```
 
+## Choose the opponent
+
+The settings are at the top of the window:
+
+- **Opponent:** another player on the same computer, which is the default, or the computer.
+- **Difficulty:** on *Easy*, the computer plays at random. On *Hard*, it never loses, so your best
+  result is a draw.
+- **You play:** your mark against the computer. X always starts, so the computer plays first if you
+  choose O.
+
+A change of any setting starts a new round and resets the score.
+
 ## Play
 
 ```{image} images/win.png
-:alt: Game window in which X has won with a highlighted diagonal
+:alt: Game window in which the person has won against the computer, with a highlighted line
 :width: 400px
 ```
 
@@ -24,9 +36,11 @@ uv run pytictactoe
 - Click an empty cell to place your mark. Clicks on an occupied cell, or after the end of the
   round, do nothing.
 - The winning line is highlighted in green.
+- The computer plays after a short pause. Clicks are ignored during its turn.
 - **New Game** starts another round, in which X plays first. A round that you abandon is not
   counted.
-- The score is shown under the board. It is lost when you close the window.
+- The score is shown under the board. It is lost when you change a setting or close the
+  window.
 
 ## Use another Qt binding
 

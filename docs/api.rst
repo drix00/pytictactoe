@@ -20,6 +20,10 @@ GUI
    :members:
    :show-inheritance:
 
+.. automodule:: pytictactoe.gui.settings_widget
+   :members:
+   :show-inheritance:
+
 .. automodule:: pytictactoe.gui.main_window
    :members:
    :show-inheritance:

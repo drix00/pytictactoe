@@ -5,7 +5,7 @@
 .. py:currentmodule:: pytictactoe
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
 
-Tic-Tac-Toe game for two players on the same computer.
+Tic-Tac-Toe game for two players on the same computer, or for one player against the computer.
 
 The rules are in :py:mod:`pytictactoe.engine`, which does not depend on Qt, and the window is in
 :py:mod:`pytictactoe.gui`. This module gives the project information written in ``pyproject.toml``.

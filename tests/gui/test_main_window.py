@@ -32,6 +32,9 @@ X_WINS: Moves = [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)]
 
 O_WINS: Moves = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 2), (1, 2)]
 
+# The computer plays only when a test asks for it, so the tests do not depend on timing.
+LONG_DELAY_MS = 60_000
+
 DRAW: Moves = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 0), (1, 2), (2, 1), (2, 0), (2, 2)]
 
 
@@ -176,3 +179,166 @@ def test_new_game_during_a_round_does_not_count(qtbot: QtBot, window: MainWindow
     assert marks(window) == "........."
     assert window.status_label.text() == "X to play"
     assert window.score_label.text() == "X: 0   O: 0   Draws: 0"
+
+
+def choose_computer(window: MainWindow, mark: str, difficulty: str = "Hard") -> None:
+    """
+    Start a round against the computer.
+
+    :param window: the window to change.
+    :param mark: the mark of the person.
+    :param difficulty: the difficulty to choose.
+    """
+    window.computer_timer.setInterval(LONG_DELAY_MS)
+    window.settings.difficulty_box.setCurrentText(difficulty)
+    window.settings.mark_box.setCurrentText(mark)
+    window.settings.opponent_box.setCurrentText("Computer")
+
+
+def wait_for_computer(qtbot: QtBot, window: MainWindow) -> None:
+    """
+    Let the computer play now, if it is its turn.
+
+    :param qtbot: pytest-qt fixture that runs the event loop.
+    :param window: the window under test.
+    """
+    if window.computer_timer.isActive():
+        window.computer_timer.start(0)
+        qtbot.waitUntil(lambda: not window.computer_timer.isActive(), timeout=5000)
+        window.computer_timer.setInterval(LONG_DELAY_MS)
+
+
+def test_computer_answers(qtbot: QtBot, window: MainWindow) -> None:
+    """The person starts with X, then the computer places one O."""
+    choose_computer(window, "X")
+    assert marks(window) == "........."
+    assert window.status_label.text() == "Your turn"
+    assert window.score_label.text() == "You: 0   Computer: 0   Draws: 0"
+
+    click(qtbot, window, [(1, 1)])
+    assert marks(window) == "....X...."
+    assert window.status_label.text() == "Computer to play"
+
+    wait_for_computer(qtbot, window)
+    assert sorted(marks(window)) == sorted("....X...O")
+    assert window.status_label.text() == "Your turn"
+
+
+def test_computer_starts_when_the_person_plays_o(qtbot: QtBot, window: MainWindow) -> None:
+    """X always starts, also in the next round."""
+    choose_computer(window, "O")
+    wait_for_computer(qtbot, window)
+    assert sorted(marks(window)) == sorted("X........")
+    assert window.status_label.text() == "Your turn"
+
+    qtbot.mouseClick(window.new_game_button, Qt.MouseButton.LeftButton)
+    assert marks(window) == "........."
+    wait_for_computer(qtbot, window)
+    assert sorted(marks(window)) == sorted("X........")
+
+
+def test_clicks_are_ignored_during_the_turn_of_the_computer(qtbot: QtBot, window: MainWindow) -> None:
+    """The person cannot play for the computer."""
+    choose_computer(window, "X")
+    click(qtbot, window, [(0, 0), (2, 2)])
+
+    assert marks(window) == "X........"
+    assert window.computer_timer.isActive()
+
+
+@pytest.mark.parametrize("action", ["new game", "two players"])
+def test_waiting_move_is_cancelled(qtbot: QtBot, window: MainWindow, action: str) -> None:
+    """
+    The computer must not play in a round that started after its turn.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    :param window: the window under test.
+    :param action: what the person does while the computer waits.
+    """
+    choose_computer(window, "X")
+    click(qtbot, window, [(0, 0)])
+    assert window.computer_timer.isActive()
+
+    if action == "new game":
+        qtbot.mouseClick(window.new_game_button, Qt.MouseButton.LeftButton)
+    else:
+        window.settings.opponent_box.setCurrentText("Another player")
+
+    assert not window.computer_timer.isActive()
+    assert marks(window) == "........."
+
+
+@pytest.mark.parametrize(("winner", "status", "score"), [
+    ("X", "You win!", "You: 1   Computer: 0   Draws: 0"),
+    ("O", "Computer wins!", "You: 0   Computer: 1   Draws: 0"),
+])
+def test_result_against_the_computer(
+    qtbot: QtBot, window: MainWindow, monkeypatch: pytest.MonkeyPatch, winner: str, status: str, score: str
+) -> None:
+    """
+    The result names the person or the computer, which does not play after the end.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    :param window: the window under test.
+    :param monkeypatch: pytest fixture that replaces the choices of the computer.
+    :param winner: the mark that wins.
+    :param status: the expected status text.
+    :param score: the expected score text.
+    """
+    moves = X_WINS if winner == "X" else O_WINS
+    answers = iter(moves[1::2])
+    monkeypatch.setattr("pytictactoe.gui.main_window.choose_move", lambda *_args: next(answers))
+    choose_computer(window, "X")
+
+    for move in moves[::2]:
+        click(qtbot, window, [move])
+        wait_for_computer(qtbot, window)
+
+    assert window.status_label.text() == status
+    assert window.score_label.text() == score
+    assert not window.computer_timer.isActive()
+
+
+@pytest.mark.parametrize(("box", "text"), [("opponent_box", "Another player"), ("difficulty_box", "Easy"),
+                                           ("mark_box", "O")])
+def test_changed_setting_resets_the_score(qtbot: QtBot, window: MainWindow, box: str, text: str) -> None:
+    """
+    Results against different opponents are not mixed.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    :param window: the window under test.
+    :param box: the setting to change.
+    :param text: the new value.
+    """
+    click(qtbot, window, X_WINS)
+    assert window.score_label.text() == "X: 1   O: 0   Draws: 0"
+    choose_computer(window, "X")
+    assert window.score_label.text() == "You: 0   Computer: 0   Draws: 0"
+
+    click(qtbot, window, [(0, 0)])
+    getattr(window.settings, box).setCurrentText(text)
+
+    assert marks(window) == "........."
+    assert window.score_label.text().count("0") == 3
+
+
+@pytest.mark.parametrize("mark", ["X", "O"])
+@pytest.mark.parametrize("difficulty", ["Easy", "Hard"])
+def test_whole_round_against_the_computer(qtbot: QtBot, window: MainWindow, mark: str, difficulty: str) -> None:
+    """
+    A round always ends, and Hard does not lose.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    :param window: the window under test.
+    :param mark: the mark of the person, who plays the first empty cell.
+    :param difficulty: the difficulty under test.
+    """
+    choose_computer(window, mark, difficulty)
+    wait_for_computer(qtbot, window)
+
+    while window.status_label.text() == "Your turn":
+        click(qtbot, window, [divmod(marks(window).index("."), 3)])
+        wait_for_computer(qtbot, window)
+
+    results = {"Computer wins!", "Draw!"} | ({"You win!"} if difficulty == "Easy" else set())
+    assert window.status_label.text() in results
