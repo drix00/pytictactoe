@@ -116,5 +116,6 @@ class BoardWidget(QWidget):
         button = QPushButton(self)
         button.setMinimumSize(CELL_SIZE, CELL_SIZE)
         button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        button.clicked.connect(lambda: self.cell_clicked.emit(row, column))
+        # pylint does not see that the compiled Qt signals have a connect method.
+        button.clicked.connect(lambda: self.cell_clicked.emit(row, column))  # pylint: disable=no-member
         return button

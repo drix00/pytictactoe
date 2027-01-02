@@ -84,6 +84,6 @@ def time_function[**P, R](function: Callable[P, R]) -> Callable[P, R]:  # noqa: 
         results = function(*args, **kwargs)
         time_end_s = time.perf_counter()
         elapse_time_s = time_end_s - time_start_s
-        print("@time_function: {} took {:.3f} s".format(function.__name__, elapse_time_s))
+        print(f"@time_function: {function.__name__} took {elapse_time_s:.3f} s")
         return results
     return measure_elapse_time

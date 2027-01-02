@@ -61,9 +61,13 @@ class Player(Enum):
 class Board:
     """A grid of 3 rows and 3 columns, numbered from 0 at the top left."""
 
-    def __init__(self) -> None:
-        """Create an empty board."""
-        self._marks: dict[Cell, Player] = {}
+    def __init__(self, marks: dict[Cell, Player] | None = None) -> None:
+        """
+        Create a board.
+
+        :param marks: the marks already placed, which are copied, or None for an empty board.
+        """
+        self._marks: dict[Cell, Player] = dict(marks or {})
 
     def get(self, row: int, column: int) -> Player | None:
         """
@@ -109,9 +113,7 @@ class Board:
 
         :return: a board with the same marks, which can change without changing this one.
         """
-        board = Board()
-        board._marks = self._marks.copy()
-        return board
+        return Board(self._marks)
 
     def is_full(self) -> bool:
         """

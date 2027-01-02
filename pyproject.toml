@@ -36,6 +36,7 @@ dev = [
     "flake8-annotations>=3.3.2",
     "flake8-docstrings>=1.7.0",
     "pep8-naming>=0.15.1",
+    "pylint>=4.2.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-qt>=4.5.0",

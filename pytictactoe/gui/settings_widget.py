@@ -80,7 +80,8 @@ class SettingsWidget(QWidget):
         for text, value in items.items():
             box.addItem(text, value)
         # Connected after the items are added, because the first one changes the index.
-        box.currentIndexChanged.connect(self._on_change)
+        # pylint does not see that the compiled Qt signals have a connect method.
+        box.currentIndexChanged.connect(self._on_change)  # pylint: disable=no-member
         label = QLabel(title, self)
         label.setBuddy(box)
         layout.addWidget(label)

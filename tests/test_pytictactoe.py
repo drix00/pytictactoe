@@ -221,7 +221,7 @@ def test_package_can_be_imported_without_metadata() -> None:
     """The game must start from a source checkout or a frozen build that has no metadata."""
     # No check=True, so a failure shows the error of the interpreter.
     result = subprocess.run(
-        [sys.executable, "-c", MISSING_METADATA_CODE], capture_output=True, text=True
+        [sys.executable, "-c", MISSING_METADATA_CODE], capture_output=True, text=True, check=False
     )
 
     assert result.returncode == 0, result.stderr

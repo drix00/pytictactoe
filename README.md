@@ -95,6 +95,13 @@ flake8 runs these tools, and its settings are in `setup.cfg`:
 - `pep8-naming`: the names of the classes, functions and variables;
 - `flake8-annotations`: missing type hints.
 
+Look for mistakes and code that is hard to maintain with [pylint](https://pylint.readthedocs.io/),
+whose settings are also in `setup.cfg`:
+
+```shell
+uv run pylint pytictactoe tests
+```
+
 ## Generating the documentation
 
 The documentation is written with [Sphinx](https://www.sphinx-doc.org/). uv installs the tools it
