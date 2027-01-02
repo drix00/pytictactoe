@@ -31,17 +31,21 @@ from pytictactoe.engine.solver import Solver
 type Chances = dict[Player | None, Fraction]
 
 
-def result_chances(player_x: Difficulty, player_o: Difficulty, board: Board | None = None) -> Chances:
+def result_chances(
+    player_x: Difficulty, player_o: Difficulty, board: Board | None = None, solver: Solver | None = None
+) -> Chances:
     """
     Calculate the chances of each result, without simulating games.
 
     :param player_x: the level of X.
     :param player_o: the level of O.
     :param board: the position to start from, which is not changed, or None for the empty board.
+    :param solver: used to find the best moves, or None for a new one. Sharing it is faster for many
+        pairs of levels.
     :return: the exact probability of the victory of each player, and of a draw with the key None.
     """
     levels = {Player.X: player_x, Player.O: player_o}
-    return _result_chances(board or Board(), levels, Solver(), {})
+    return _result_chances(board or Board(), levels, solver or Solver(), {})
 
 
 def _result_chances(

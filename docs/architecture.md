@@ -1,12 +1,14 @@
 # Architecture
 
 The game has two packages, and the dependency goes only one way: the GUI uses the engine, and the
-engine does not know that the GUI exists.
+engine does not know that the GUI exists. The module `pytictactoe.analysis`, which is the command
+`pytictactoe-analyze`, also uses only the engine, so it does not load Qt.
 
 `pytictactoe.engine`
 : The rules, in pure Python. `Board` stores the marks and finds the winning line. `Game` manages the
   turns, refuses invalid moves and gives the result. `Solver` predicts the
-  result of any position. `choose_move` chooses a cell for the computer, but does not play it. A test checks that the engine does not load Qt.
+  result of any position. `choose_move` chooses a cell for the computer, but does not play it. A test
+  checks that the engine does not load Qt.
 
 `pytictactoe.gui`
 : The Qt window. `BoardWidget` shows the cells and reports the clicks. `SettingsWidget` gives the

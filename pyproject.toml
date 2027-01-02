@@ -12,6 +12,9 @@ dependencies = [
     "qtpy>=2.4.3",
 ]
 
+[project.scripts]
+pytictactoe-analyze = "pytictactoe.analysis:main"
+
 [project.gui-scripts]
 pytictactoe = "pytictactoe.gui.app:main"
 

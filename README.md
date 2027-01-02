@@ -57,6 +57,21 @@ another round. To play against the computer, change the opponent at the top of t
 the difficulty and your mark. The [user guide](https://github.com/drix00/pytictactoe/blob/main/docs/user_guide.md)
 gives the details.
 
+## Studying the game
+
+Tic-Tac-Toe is a solved game: the result of any position with perfect play is known. This command
+predicts it, finds the mistakes of a game, and counts all the games:
+
+```shell
+uv run pytictactoe-analyze position "XO1/1X1/3 O"
+uv run pytictactoe-analyze game my_game.txt
+uv run pytictactoe-analyze statistics
+```
+
+The documentation describes the
+[notation](https://github.com/drix00/pytictactoe/blob/main/docs/notation.md) of the positions and the
+games, and the [reports](https://github.com/drix00/pytictactoe/blob/main/docs/analysis.md).
+
 ## Running the tests
 
 Run all the tests:
