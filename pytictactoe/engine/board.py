@@ -133,6 +133,27 @@ class Board:
         """
         return Board(self._marks)
 
+    def after(self, cell: Cell, player: Player) -> "Board":
+        """
+        Get the board after a move, without changing this one.
+
+        :param cell: the empty cell to play.
+        :param player: the player who plays.
+        :return: a new board with the move.
+        :raises ValueError: if the cell is outside the board or occupied.
+        """
+        board = self.copy()
+        board.place(*cell, player)
+        return board
+
+    def is_over(self) -> bool:
+        """
+        Check if nobody can play anymore.
+
+        :return: True if there is a winning line or no empty cell.
+        """
+        return self.is_full() or self.winning_line() is not None
+
     def is_full(self) -> bool:
         """
         Check if all the cells are marked.

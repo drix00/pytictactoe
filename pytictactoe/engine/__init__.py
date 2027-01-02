@@ -21,10 +21,11 @@ Game engine: the rules of Tic-Tac-Toe, without any GUI code.
 
 # Project modules.
 from pytictactoe.engine.board import BOARD_SIZE, Board, Cell, Line, Player
-from pytictactoe.engine.computer import Difficulty, best_moves, choose_move
+from pytictactoe.engine.computer import Difficulty, choose_move
 from pytictactoe.engine.game import Game, GameStatus, InvalidMoveError
 from pytictactoe.engine.game_log import GameLog, format_log, parse_log
 from pytictactoe.engine.notation import NotationError, format_cell, format_position, parse_cell, parse_position
+from pytictactoe.engine.solver import Prediction, Solver
 
 # Globals and constants variables.
 __all__ = [
@@ -39,7 +40,8 @@ __all__ = [
     "Line",
     "NotationError",
     "Player",
-    "best_moves",
+    "Prediction",
+    "Solver",
     "choose_move",
     "format_cell",
     "format_log",

@@ -22,9 +22,10 @@ from dataclasses import dataclass, field
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine.board import Cell, Player
+from pytictactoe.engine.board import Board, Cell, Player
 from pytictactoe.engine.game import Game, GameStatus, InvalidMoveError
 from pytictactoe.engine.notation import NotationError, format_cell, parse_cell
+from pytictactoe.engine.solver import Solver
 
 # Globals and constants variables.
 RESULT_TAG = "Result"
@@ -63,11 +64,12 @@ class GameLog:
         return game
 
 
-def format_log(log: GameLog) -> str:
+def format_log(log: GameLog, solver: Solver | None = None) -> str:
     """
     Write a game log.
 
     :param log: the log.
+    :param solver: used to mark the mistakes with ``?``, or None to not mark them.
     :return: a line for each tag, then the numbered moves and the result.
     :raises NotationError: if a move is against the rules, or if a tag could not be read back.
     """
@@ -76,7 +78,7 @@ def format_log(log: GameLog) -> str:
         if name == RESULT_TAG or TAG_NAME_PATTERN.fullmatch(name) is None or len(value.splitlines()) > 1:
             raise NotationError(f"The tag {name!r} is not valid.")
     lines = [_format_tag(name, value) for name, value in (*log.tags.items(), (RESULT_TAG, _result(game)))]
-    return "\n".join((*lines, "", _format_moves(game), ""))
+    return "\n".join((*lines, "", _format_moves(game, solver), ""))
 
 
 def parse_log(text: str) -> GameLog:
@@ -84,7 +86,7 @@ def parse_log(text: str) -> GameLog:
     Read a game log.
 
     :param text: the log, as written by :py:func:`format_log`. The spaces and the lines between the
-        moves are free, and the tags can be missing.
+        moves are free, and the tags can be missing. If some mistakes are marked, all of them must be.
     :return: the log.
     :raises NotationError: if the text is wrong, or does not describe a game that follows the rules.
     """
@@ -99,13 +101,14 @@ def parse_log(text: str) -> GameLog:
             raise NotationError(f"The line {line!r} is not a valid tag, or is repeated.")
         tags[match[1]] = re.sub(r"\\(.)", r"\1", match[2])
 
-    # The numbers, the winning move and the result are checked by writing the moves again.
-    moves = tuple(parse_cell(word.removesuffix("#")) for word in words[:-1] if not word.endswith("."))
+    # The numbers, the mistakes, the winning move and the result are checked by writing the moves again.
+    moves = tuple(parse_cell(word.removesuffix("#").removesuffix("?")) for word in words[:-1] if not word.endswith("."))
     saved_result = tags.pop(RESULT_TAG, None)
     log = GameLog(moves, tags)
     game = log.replay()
-    expected = _format_moves(game)
-    if " ".join(words) != expected:
+    written = " ".join(words)
+    expected = _format_moves(game, Solver() if "?" in written else None)
+    if written != expected:
         raise NotationError(f"The moves are not written as expected: {expected!r}.")
     if saved_result not in (None, _result(game)):
         raise NotationError(f"The result {saved_result!r} is not the one of the moves.")
@@ -136,18 +139,23 @@ def _format_tag(name: str, value: str) -> str:
     return f'[{name} "{escaped}"]'
 
 
-def _format_moves(game: Game) -> str:
+def _format_moves(game: Game, solver: Solver | None) -> str:
     """
     Write the moves and the result of a game.
 
     :param game: the game.
-    :return: the moves, with a number before each move of X and ``#`` after a winning move.
+    :param solver: used to find the mistakes, or None to not mark them.
+    :return: the moves, with a number before each move of X, ``?`` after a mistake and ``#`` after a
+        winning move.
     """
     words: list[str] = []
+    board = Board()
     for index, cell in enumerate(game.moves):
         if index % 2 == 0:
             words.append(f"{index // 2 + 1}.")
-        words.append(format_cell(cell))
+        mistake = solver is not None and solver.is_mistake(board, cell)
+        words.append(format_cell(cell) + ("?" if mistake else ""))
+        board = board.after(cell, board.next_player())
     if game.winner is not None:
         words[-1] += "#"
     return " ".join((*words, _result(game)))

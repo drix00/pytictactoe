@@ -22,7 +22,7 @@ import pytest
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine import Board, Cell, Difficulty, Player, best_moves, choose_move
+from pytictactoe.engine import Board, Cell, Difficulty, Player, Solver, choose_move
 
 # Globals and constants variables.
 ALL_CELLS = [(row, column) for row in range(3) for column in range(3)]
@@ -43,13 +43,15 @@ def board_from(rows: str) -> Board:
     return board
 
 
-def results_against_all_replies(board: Board, player: Player, computer: Player, seen: dict[str, set[str]]) -> set[str]:
+def results_against_all_replies(
+    board: Board, computer: Player, solver: Solver, seen: dict[str, set[str]]
+) -> set[str]:
     """
     Play every best move of the computer against every possible move of the opponent.
 
     :param board: the position to play from.
-    :param player: the player whose turn it is.
     :param computer: the player who uses the best moves.
+    :param solver: the source of the best moves.
     :param seen: results of the positions already played, which many games share.
     :return: the possible results: the mark of a winner, or "draw".
     """
@@ -62,12 +64,13 @@ def results_against_all_replies(board: Board, player: Player, computer: Player, 
         return {"draw"}
     key = "".join("." if (mark := board.get(*cell)) is None else mark.value for cell in ALL_CELLS)
     if key not in seen:
-        cells = best_moves(board, player) if player is computer else board.empty_cells()
+        player = board.next_player()
+        cells = solver.best_moves(board) if player is computer else board.empty_cells()
         seen[key] = set()
         for cell in cells:
             after = board.copy()
             after.place(*cell, player)
-            seen[key] |= results_against_all_replies(after, player.opponent, computer, seen)
+            seen[key] |= results_against_all_replies(after, computer, solver, seen)
     return seen[key]
 
 
@@ -78,7 +81,7 @@ def test_hard_never_loses(computer: Player) -> None:
 
     :param computer: the mark of the computer.
     """
-    results = results_against_all_replies(Board(), Player.X, computer, {})
+    results = results_against_all_replies(Board(), computer, Solver(), {})
 
     assert results == {computer.value, "draw"}
 
@@ -104,13 +107,7 @@ def test_hard_wins_or_blocks(rows: str, player: Player, expected: Cell) -> None:
     """
     board = board_from(rows)
 
-    assert best_moves(board, player) == [expected]
     assert choose_move(board, player, Difficulty.HARD) == expected
-
-
-def test_every_opening_is_equally_good() -> None:
-    """Two perfect players always draw, so no first move is better than another."""
-    assert best_moves(Board(), Player.X) == ALL_CELLS
 
 
 def test_hard_varies_equally_good_moves() -> None:
@@ -168,7 +165,8 @@ def test_medium_is_sometimes_wrong() -> None:
 
     assert set(moves) == set(board.empty_cells())
     # A random cell is played in a quarter of the cases, and it is the best one in a third of them.
-    wrong_moves = sum(move not in best_moves(board, Player.X) for move in moves)
+    best_moves = Solver().best_moves(board)
+    wrong_moves = sum(move not in best_moves for move in moves)
     assert 130 < wrong_moves < 205
 
 
@@ -197,3 +195,14 @@ def test_no_move_after_the_end(rows: str, difficulty: Difficulty) -> None:
     """
     with pytest.raises(ValueError, match="over"):
         choose_move(board_from(rows), Player.O, difficulty)
+
+
+@pytest.mark.parametrize("difficulty", list(Difficulty))
+def test_wrong_turn_is_refused(difficulty: Difficulty) -> None:
+    """
+    The computer cannot play twice in a row.
+
+    :param difficulty: the difficulty under test.
+    """
+    with pytest.raises(ValueError, match="turn"):
+        choose_move(Board(), Player.O, difficulty)

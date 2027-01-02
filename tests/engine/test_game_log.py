@@ -22,7 +22,9 @@ import pytest
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine import Cell, Game, GameLog, GameStatus, NotationError, Player, format_log, parse_log
+from pytictactoe.engine import (
+    Cell, Game, GameLog, GameStatus, NotationError, Player, Solver, format_log, parse_log,
+)
 
 # Globals and constants variables.
 X_WINS: tuple[Cell, ...] = ((0, 0), (0, 1), (1, 1), (2, 2), (2, 0), (1, 0), (0, 2))
@@ -143,3 +145,32 @@ def test_invalid_logs(text: str) -> None:
     """
     with pytest.raises(NotationError):
         parse_log(text)
+
+
+def test_mistakes_are_marked() -> None:
+    """With a solver, a question mark follows each move that gives a worse result."""
+    text = X_WINS_TEXT.replace("1. a0 b0 ", "1. a0 b0? ")
+
+    assert format_log(GameLog(X_WINS, {"X": "You", "O": "Computer"}), Solver()) == text
+    assert parse_log(text).moves == X_WINS
+
+
+def test_perfect_game_has_no_mistake() -> None:
+    """A draw without mistake is written in the same way with and without a solver."""
+    log = GameLog(((2, 2), (1, 1), (2, 1), (2, 0), (0, 2), (1, 2), (1, 0), (0, 1), (0, 0)))
+
+    assert format_log(log, Solver()) == format_log(log)
+
+
+@pytest.mark.parametrize(
+    "moves",
+    ["1. a0? b0 *", "1. a0? b0? *", "1. a0 b0?? *", "1. a0 b0? 2. b1? *", "1. a0 b0? 2. c2 *"],
+)
+def test_wrong_mistakes_are_refused(moves: str) -> None:
+    """
+    If the mistakes are marked, they must be the right ones.
+
+    :param moves: the log with wrong question marks.
+    """
+    with pytest.raises(NotationError):
+        parse_log(moves)
