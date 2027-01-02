@@ -50,6 +50,16 @@ result. Each number is followed by a move of X and a move of O, and `#` marks th
 1. a0 b0 2. b1 c2 3. a2 a1 4. c0# 1-0
 ```
 
+With a `Solver`, `format_log` also writes `?` after each mistake, which is a move that gives a worse
+result if both players then play their best. A win that only takes longer is not a mistake. In this
+game, O loses because of the first reply:
+
+```text
+1. a0 b0? 2. b1 c2 3. a2 a1 4. c0# 1-0
+```
+
+The marks `?` are optional, but a log with wrong or missing ones among them is refused.
+
 The result is `1-0` if X wins, `0-1` if O wins, `1/2-1/2` for a draw, and `*` if the game is not
 finished. A log is refused if a move is against the rules, or if the result is not the one of the moves.
 
@@ -61,4 +71,15 @@ from pytictactoe.engine import format_position, parse_log
 log = parse_log("1. a0 b0 2. b1 *")
 game = log.replay()
 print(format_position(game.board))  # XO1/1X1/3 O
+```
+
+The solver predicts the result of a position with perfect play:
+
+```python
+from pytictactoe.engine import GameLog, Solver, format_cell, format_log
+
+solver = Solver()
+print(solver.predict(game.board))  # Prediction(winner=<Player.X: 'X'>, moves_left=4)
+print([format_cell(cell) for cell in solver.best_moves(game.board)])  # ['c2']
+print(format_log(GameLog(game.moves), solver))  # 1. a0 b0? 2. b1 *
 ```

@@ -13,6 +13,9 @@ Engine
 .. automodule:: pytictactoe.engine.computer
    :members:
 
+.. automodule:: pytictactoe.engine.solver
+   :members:
+
 .. automodule:: pytictactoe.engine.notation
    :members:
 

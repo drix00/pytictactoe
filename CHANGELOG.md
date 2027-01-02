@@ -9,6 +9,13 @@ The notable changes of each version, the most recent first. The format follows
 ### Added
 
 - A notation for the cells, the positions and the games, similar to the one of chess, in the engine.
+- A solver, in the engine, that predicts the result of any position with perfect play, and finds the best
+  moves and the mistakes. A game log can mark the mistakes with `?`.
+
+### Changed
+
+- In the engine, `Solver.best_moves` replaces the function `best_moves`, and `choose_move` refuses a player
+  whose turn it is not.
 
 ## [0.3.0] - 2027-01-01
 

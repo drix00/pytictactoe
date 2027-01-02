@@ -5,8 +5,8 @@ engine does not know that the GUI exists.
 
 `pytictactoe.engine`
 : The rules, in pure Python. `Board` stores the marks and finds the winning line. `Game` manages the
-  turns, refuses invalid moves and gives the result. `choose_move` chooses a cell for the computer,
-  but does not play it. A test checks that the engine does not load Qt.
+  turns, refuses invalid moves and gives the result. `Solver` predicts the
+  result of any position. `choose_move` chooses a cell for the computer, but does not play it. A test checks that the engine does not load Qt.
 
 `pytictactoe.gui`
 : The Qt window. `BoardWidget` shows the cells and reports the clicks. `SettingsWidget` gives the
@@ -29,6 +29,15 @@ gives a copy of the board to `choose_move`, and plays the answer with `Game.play
 round or a changed setting stops the timer, so that a late move is never played in the wrong round.
 
 The GUI never decides if a move is valid or who won, so another interface can use the engine as it is.
+
+## How a position is solved
+
+`Solver` uses the minimax algorithm: it plays all the possible moves until the end, and supposes that
+each player chooses the best one for them. A quick win is better than a late one, and a late loss is
+better than a quick one. It remembers the positions already solved, because many games share them: the
+empty board needs 5478 positions instead of about 550 000. The Hard level plays the moves it finds.
+
+This works because the board is small. A larger one will need a limit on the number of moves to look at.
 
 ## Saved settings
 

@@ -165,3 +165,25 @@ def test_next_player() -> None:
 
     board.place(1, 1, Player.O)
     assert board.next_player() is Player.X
+
+
+def test_after_gives_a_new_board() -> None:
+    """A move can be studied without changing the board."""
+    board = Board()
+
+    after = board.after((1, 2), Player.X)
+
+    assert after.get(1, 2) is Player.X
+    assert board.get(1, 2) is None
+    with pytest.raises(ValueError, match="occupied"):
+        after.after((1, 2), Player.O)
+
+
+def test_is_over() -> None:
+    """A round ends with a line or a full board."""
+    line = {(0, 0): Player.X, (0, 1): Player.X, (0, 2): Player.X}
+    full = {(row, column): Player.X for row in range(3) for column in range(3)}
+
+    assert not Board().is_over()
+    assert Board(line).is_over()
+    assert Board(full).is_over()
