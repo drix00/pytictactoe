@@ -132,6 +132,46 @@ def test_easy_plays_any_empty_cell() -> None:
     assert moves == {(0, 2), (1, 2), (2, 0), (2, 1), (2, 2)}
 
 
+@pytest.mark.parametrize(
+    ("rows", "player", "expected"),
+    [
+        # A win is better than a block.
+        ("XX. OO. ...", Player.X, {(0, 2)}),
+        ("XX. OO. X..", Player.O, {(1, 2)}),
+        ("XX. .O. ...", Player.O, {(0, 2)}),
+        # Only one of two threats can be blocked.
+        ("XX. XO. ..O", Player.O, {(0, 2), (2, 0)}),
+        # Without win or block, any cell can be played, also the corners that lose here.
+        ("X.. .O. ..X", Player.O, {(0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1)}),
+    ],
+)
+def test_medium_wins_and_blocks(rows: str, player: Player, expected: set[Cell]) -> None:
+    """
+    This level only sees the next move, so it can be beaten with two threats at once.
+
+    :param rows: the position.
+    :param player: the mark of the computer.
+    :param expected: all the cells that can be chosen.
+    """
+    board = board_from(rows)
+
+    moves = {choose_move(board, player, Difficulty.MEDIUM_BLOCKS, Random(seed)) for seed in range(100)}
+
+    assert moves == expected
+
+
+def test_medium_is_sometimes_wrong() -> None:
+    """This level plays the best move most of the time, and any cell in the other cases."""
+    board = board_from("XX. OO. X.O")
+
+    moves = [choose_move(board, Player.X, Difficulty.MEDIUM_MISTAKES, Random(seed)) for seed in range(1000)]
+
+    assert set(moves) == set(board.empty_cells())
+    # A random cell is played in a quarter of the cases, and it is the best one in a third of them.
+    wrong_moves = sum(move not in best_moves(board, Player.X) for move in moves)
+    assert 130 < wrong_moves < 205
+
+
 @pytest.mark.parametrize("difficulty", list(Difficulty))
 def test_board_is_not_changed(difficulty: Difficulty) -> None:
     """

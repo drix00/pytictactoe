@@ -8,6 +8,7 @@ The notable changes of each version, the most recent first. The format follows
 
 ### Added
 
+- Two medium difficulties: one only sees the wins and the blocks, and the other is sometimes wrong.
 - The steps to release a new version, in the README.
 
 ## [0.2.0] - 2027-01-01

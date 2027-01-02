@@ -27,11 +27,16 @@ from pytictactoe.engine.board import BOARD_SIZE, Board, Cell, Player
 # Globals and constants variables.
 type Marks = tuple[Player | None, ...]
 
+# Enough mistakes to be beaten now and then, but not in each round.
+MISTAKE_PROBABILITY = 0.25
+
 
 class Difficulty(Enum):
     """How well the computer plays, whose value is the name to show."""
 
     EASY = "Easy"
+    MEDIUM_BLOCKS = "Medium (wins and blocks)"
+    MEDIUM_MISTAKES = "Medium (sometimes wrong)"
     HARD = "Hard"
 
 
@@ -41,14 +46,24 @@ def choose_move(board: Board, player: Player, difficulty: Difficulty, rng: Rando
 
     :param board: the current board, which is not changed.
     :param player: the player whose turn it is.
-    :param difficulty: Easy plays at random, and Hard never loses from an empty board.
+    :param difficulty: how to choose the cell. Easy plays at random, and Hard never loses from an
+        empty board. Between them, one level only sees the wins and the blocks of the next move, and
+        the other plays like Hard, but sometimes at random.
     :param rng: source of the random choices, or None for a new one.
     :return: the row and the column of the chosen cell.
     :raises ValueError: if the round is over.
     """
     _check_in_progress(board)
-    cells = best_moves(board, player) if difficulty is Difficulty.HARD else board.empty_cells()
-    return (rng or Random()).choice(cells)
+    rng = rng or Random()
+    if difficulty is Difficulty.MEDIUM_BLOCKS:
+        cells = _winning_cells(board, player) or _winning_cells(board, player.opponent) or board.empty_cells()
+    elif difficulty is Difficulty.EASY or (
+        difficulty is Difficulty.MEDIUM_MISTAKES and rng.random() < MISTAKE_PROBABILITY
+    ):
+        cells = board.empty_cells()
+    else:
+        cells = best_moves(board, player)
+    return rng.choice(cells)
 
 
 def best_moves(board: Board, player: Player) -> list[Cell]:
@@ -94,6 +109,17 @@ def _score(board: Board, player: Player, known_scores: dict[Marks, int]) -> int:
                 default=0,
             )
     return known_scores[marks]
+
+
+def _winning_cells(board: Board, player: Player) -> list[Cell]:
+    """
+    Find the cells that complete a line.
+
+    :param board: the board, without a winning line.
+    :param player: the player who would play.
+    :return: the cells with which this player wins at once, row by row.
+    """
+    return [cell for cell in board.empty_cells() if _after(board, cell, player).winning_line() is not None]
 
 
 def _after(board: Board, cell: Cell, player: Player) -> Board:
