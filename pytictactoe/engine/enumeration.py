@@ -16,6 +16,7 @@ List and count of all the games and positions.
 # Standard library modules.
 from collections import Counter
 from collections.abc import Iterator
+from fractions import Fraction
 
 # Third party modules.
 
@@ -28,6 +29,61 @@ from pytictactoe.engine.notation import format_position
 # Globals and constants variables.
 # The winner, or None for a draw, and the number of moves played.
 type Outcome = tuple[Player | None, int]
+
+
+class GameCounter:
+    """
+    Count the ways to finish a game.
+
+    The counted positions are remembered, so it is faster to use the same counter several times.
+    """
+
+    def __init__(self) -> None:
+        """Create a counter that has not counted any position."""
+        self._counts: dict[str, Counter[Outcome]] = {}
+
+    def count(self, board: Board) -> Counter[Outcome]:
+        """
+        Count all the ways to finish a game, without listing them.
+
+        :param board: the position to start from, which is not changed.
+        :return: the number of games for each winner and number of moves played from this position.
+        """
+        return self._count(board).copy()
+
+    def shares(self, board: Board) -> dict[Player | None, Fraction]:
+        """
+        Compare the number of games for each result.
+
+        :param board: the position to start from, which is not changed.
+        :return: the part of the games that each player wins, and of the draws with the key None. It is
+            not a probability, because the players do not choose all the games equally often.
+        """
+        counts = self._count(board)
+        wins: Counter[Player | None] = Counter()
+        for (winner, _), count in counts.items():
+            wins[winner] += count
+        return {result: Fraction(wins[result], counts.total()) for result in (Player.X, Player.O, None)}
+
+    def _count(self, board: Board) -> Counter[Outcome]:
+        """
+        Count the ways to finish a game.
+
+        :param board: the position to start from.
+        :return: the remembered number of games, which must not be changed.
+        """
+        key = format_position(board)
+        if key not in self._counts:
+            counts: Counter[Outcome] = Counter()
+            if board.is_over():
+                counts[board.winner(), 0] = 1
+            else:
+                player = board.next_player()
+                for cell in board.empty_cells():
+                    for (winner, length), count in self._count(board.after(cell, player)).items():
+                        counts[winner, length + 1] += count
+            self._counts[key] = counts
+        return self._counts[key]
 
 
 def all_games(board: Board | None = None) -> Iterator[tuple[Cell, ...]]:
@@ -54,7 +110,7 @@ def count_games(board: Board | None = None) -> Counter[Outcome]:
     :param board: the position to start from, which is not changed, or None for the empty board.
     :return: the number of games for each winner and number of moves played from this position.
     """
-    return _count_games(board or Board(), {})
+    return GameCounter().count(board or Board())
 
 
 def all_positions(board: Board | None = None) -> list[Board]:
@@ -102,28 +158,6 @@ def canonical(board: Board) -> Board:
     :return: the symmetric position whose notation is the first in alphabetical order.
     """
     return min(symmetries(board), key=format_position)
-
-
-def _count_games(board: Board, known_counts: dict[str, Counter[Outcome]]) -> Counter[Outcome]:
-    """
-    Count the ways to finish a game.
-
-    :param board: the position to start from.
-    :param known_counts: counts already calculated, which this function completes.
-    :return: the number of games for each winner and number of moves.
-    """
-    key = format_position(board)
-    if key not in known_counts:
-        counts: Counter[Outcome] = Counter()
-        if board.is_over():
-            counts[board.winner(), 0] = 1
-        else:
-            player = board.next_player()
-            for cell in board.empty_cells():
-                for (winner, length), count in _count_games(board.after(cell, player), known_counts).items():
-                    counts[winner, length + 1] += count
-        known_counts[key] = counts
-    return known_counts[key]
 
 
 def _rotate(board: Board) -> Board:

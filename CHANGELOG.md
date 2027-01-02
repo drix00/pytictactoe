@@ -6,6 +6,11 @@ The notable changes of each version, the most recent first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The option *Statistics* in the window, which shows the result of a move before you play it, when the mouse
+  is over its cell.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added

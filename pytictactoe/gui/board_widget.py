@@ -16,7 +16,7 @@ Widget that shows the board and reports the clicks on its cells.
 # Standard library modules.
 
 # Third party modules.
-from qtpy.QtCore import Signal
+from qtpy.QtCore import QEvent, QObject, Signal
 from qtpy.QtWidgets import QGridLayout, QPushButton, QSizePolicy, QWidget
 
 # Local modules.
@@ -38,10 +38,13 @@ class BoardWidget(QWidget):
     Grid of buttons, one for each cell.
 
     The widget does not know the rules: it emits ``cell_clicked`` with the row and the
-    column of any clicked cell, and shows what it is told to show.
+    column of any clicked cell, and shows what it is told to show. It also emits
+    ``pointed_cell_changed`` when the mouse or the keyboard reaches or leaves a cell.
     """
 
     cell_clicked = Signal(int, int)
+
+    pointed_cell_changed = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         """
@@ -52,6 +55,8 @@ class BoardWidget(QWidget):
         super().__init__(parent)
         self._buttons: dict[Cell, QPushButton] = {}
         self._highlighted: frozenset[Cell] = frozenset()
+        self._cell_under_mouse: Cell | None = None
+        self._focused_cell: Cell | None = None
         layout = QGridLayout(self)
         for row in range(BOARD_SIZE):
             for column in range(BOARD_SIZE):
@@ -60,6 +65,40 @@ class BoardWidget(QWidget):
                 layout.addWidget(button, row, column)
                 self.set_mark(row, column, None)
         self.highlight(None)
+
+    @property
+    def pointed_cell(self) -> Cell | None:
+        """
+        The cell that the person points at.
+
+        :return: the cell under the mouse, or else the one that receives the keys, or else None.
+        """
+        return self._cell_under_mouse or self._focused_cell
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802  # pylint: disable=invalid-name
+        """
+        Follow the mouse and the keyboard over the buttons. The name of the method is the one of Qt.
+
+        :param watched: the button that receives the event.
+        :param event: the event.
+        :return: False, because the button also has to process the event.
+        """
+        before = self.pointed_cell
+        cell = next((cell for cell, button in self._buttons.items() if button is watched), None)
+        match event.type():
+            case QEvent.Type.Enter:
+                self._cell_under_mouse = cell
+            case QEvent.Type.Leave:
+                self._cell_under_mouse = None
+            case QEvent.Type.FocusIn:
+                self._focused_cell = cell
+            case QEvent.Type.FocusOut:
+                self._focused_cell = None
+            case _:
+                pass
+        if self.pointed_cell != before:
+            self.pointed_cell_changed.emit()
+        return False
 
     def button(self, row: int, column: int) -> QPushButton:
         """
@@ -116,6 +155,7 @@ class BoardWidget(QWidget):
         button = QPushButton(self)
         button.setMinimumSize(CELL_SIZE, CELL_SIZE)
         button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        button.installEventFilter(self)
         # pylint does not see that the compiled Qt signals have a connect method.
         button.clicked.connect(lambda: self.cell_clicked.emit(row, column))  # pylint: disable=no-member
         return button

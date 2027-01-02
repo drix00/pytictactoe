@@ -13,7 +13,7 @@ engine does not know that the GUI exists. The module `pytictactoe.analysis`, whi
 `pytictactoe.gui`
 : The Qt window. `BoardWidget` shows the cells and reports the clicks. `SettingsWidget` gives the
   opponent, and `ScoreLabel` keeps the score. `GameLogWidget` shows the
-  moves and the prediction, and copies or saves the game. `MainWindow` connects them to the engine.
+  moves, the prediction and the statistics, and copies or saves the game. `MainWindow` connects them to the engine.
 
 ## What happens on a click
 
@@ -49,6 +49,9 @@ gives the same totals much faster: it counts the ways to finish from each positi
 
 `result_chances` works in the same way, with the exact probability of each move. These probabilities come
 from `move_chances`, which `choose_move` also uses, so the chances are always those of the real levels.
+
+Nothing is saved on the disk. `Solver` and `GameCounter` remember the positions that they have already
+studied while the window is open, so the statistics of a cell are ready when the mouse reaches it.
 
 ## Saved settings
 

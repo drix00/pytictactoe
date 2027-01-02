@@ -55,15 +55,19 @@ game. They are in the file `pytictactoe.ini`, which you can delete to get the de
 ## Follow and save the game
 
 ```{image} images/log.png
-:alt: Game window with the moves of the round and the predicted result under the board
+:alt: Game window with the moves of the round, the predicted result and the statistics of a cell
 :width: 400px
 ```
 
-Two options under the score show more about the round. They are off by default:
+Three options under the score show more about the round. They are off by default:
 
 - **Moves:** the moves of the round, in the [notation](notation.md) of the project.
 - **Prediction:** the result if both players play their best from now on. If the moves are also shown, a
   `?` marks each mistake. It gives hints, so you may prefer to use it after the round.
+- **Statistics:** what happens if you play in the cell under the mouse, or in the one that you reach with the
+  Tab key. The first line is the result if both players then play their best. The second line is the share
+  of all the possible games, with good and bad moves, that each player wins. It is not your chance to win.
+  Nothing is shown during the turn of the computer.
 
 Two buttons keep the game, with the names of the players and its result:
 
