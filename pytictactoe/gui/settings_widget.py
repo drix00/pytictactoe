@@ -65,7 +65,9 @@ class SettingsWidget(QWidget):
 
         :return: the chosen difficulty, which has no effect with two persons.
         """
-        return self.difficulty_box.currentData()
+        # Qt does not know the type of the data of a box.
+        difficulty: Difficulty = self.difficulty_box.currentData()
+        return difficulty
 
     def _add_box(self, layout: QHBoxLayout, title: str, items: dict[str, object]) -> QComboBox:
         """

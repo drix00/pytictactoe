@@ -30,13 +30,16 @@ jobs:
         run: uv sync --locked
       - name: Check the code style
         run: uv run --locked flake8 pytictactoe tests
-      # The results of pylint and ty do not depend on the system, so one is enough.
+      # The results of pylint, ty and pyright do not depend on the system, so one is enough.
       - name: Check the code with pylint
         if: runner.os == 'Linux'
         run: uv run --locked pylint pytictactoe tests
       - name: Check the types with ty
         if: runner.os == 'Linux'
         run: uv run --locked ty check
+      - name: Check the types with pyright
+        if: runner.os == 'Linux'
+        run: uv run --locked pyright
       - name: Run the tests
         run: uv run --locked pytest --cov=pytictactoe
 

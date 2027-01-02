@@ -37,6 +37,7 @@ dev = [
     "flake8-docstrings>=1.7.0",
     "pep8-naming>=0.15.1",
     "pylint>=4.2.1",
+    "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-qt>=4.5.0",
@@ -68,3 +69,19 @@ python-platform = "all"
 
 [tool.ty.terminal]
 error-on-warning = true
+
+[tool.pyright]
+include = ["pytictactoe", "tests"]
+typeCheckingMode = "standard"
+# The code checked in strict mode, which also reports the missing and unknown types.
+strict = ["pytictactoe"]
+# The results must not depend on the system.
+pythonPlatform = "All"
+
+# QtPy chooses the binding when it runs, so pyright has to be told which one is used. This is the
+# answer of the command: uv run qtpy pyright-config
+[tool.pyright.defineConstant]
+PYQT5 = false
+PYSIDE2 = false
+PYQT6 = false
+PYSIDE6 = true
