@@ -6,6 +6,8 @@ The notable changes of each version, the most recent first. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - Two medium difficulties: one only sees the wins and the blocks, and the other is sometimes wrong.
@@ -37,6 +39,7 @@ The notable changes of each version, the most recent first. The format follows
 - Game engine in pure Python, independent of the window.
 - Documentation with the rules, a user guide, the architecture and the API reference.
 
-[Unreleased]: https://github.com/drix00/pytictactoe/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/drix00/pytictactoe/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/drix00/pytictactoe/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/drix00/pytictactoe/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/drix00/pytictactoe/releases/tag/v0.1.0
