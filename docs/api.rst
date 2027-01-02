@@ -10,6 +10,9 @@ Engine
 .. automodule:: pytictactoe.engine.game
    :members:
 
+.. automodule:: pytictactoe.engine.computer
+   :members:
+
 GUI
 ---
 

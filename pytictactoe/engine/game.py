@@ -92,6 +92,15 @@ class Game:
         line = self.winning_line
         return None if line is None else self._board.get(*line[0])
 
+    @property
+    def board(self) -> Board:
+        """
+        The current board.
+
+        :return: a copy, so that marks can only be placed with :py:meth:`play`.
+        """
+        return self._board.copy()
+
     def mark_at(self, row: int, column: int) -> Player | None:
         """
         Get the mark in a cell.
