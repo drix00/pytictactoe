@@ -21,7 +21,7 @@ from enum import Enum, auto
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine.board import Board, Line, Player
+from pytictactoe.engine.board import Board, Cell, Line, Player
 
 # Globals and constants variables.
 
@@ -49,6 +49,7 @@ class Game:
         """Start a new round: empty the board and give the turn to X."""
         self._board = Board()
         self._current_player = Player.X
+        self._moves: list[Cell] = []
 
     @property
     def current_player(self) -> Player:
@@ -58,6 +59,15 @@ class Game:
         :return: the next player, or the player of the last move if the round is over.
         """
         return self._current_player
+
+    @property
+    def moves(self) -> tuple[Cell, ...]:
+        """
+        The moves of the round.
+
+        :return: the cells played since the empty board, in order.
+        """
+        return tuple(self._moves)
 
     @property
     def status(self) -> GameStatus:
@@ -127,5 +137,6 @@ class Game:
             self._board.place(row, column, self._current_player)
         except ValueError as error:
             raise InvalidMoveError(str(error)) from error
+        self._moves.append((row, column))
         if self.status is GameStatus.IN_PROGRESS:
             self._current_player = self._current_player.opponent

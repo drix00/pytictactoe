@@ -13,6 +13,12 @@ Engine
 .. automodule:: pytictactoe.engine.computer
    :members:
 
+.. automodule:: pytictactoe.engine.notation
+   :members:
+
+.. automodule:: pytictactoe.engine.game_log
+   :members:
+
 GUI
 ---
 

@@ -6,6 +6,7 @@
    :maxdepth: 1
 
    user_guide
+   notation
    architecture
    api
    changelog

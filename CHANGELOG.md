@@ -6,6 +6,10 @@ The notable changes of each version, the most recent first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A notation for the cells, the positions and the games, similar to the one of chess, in the engine.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added
