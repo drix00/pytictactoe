@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Widget to choose the opponent.
+
 .. py:currentmodule:: pytictactoe.gui.settings_widget
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Widget to choose the opponent.
 """
 
 # Copyright 2027 Hendrix Demers

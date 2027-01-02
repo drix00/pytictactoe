@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Startup of the application.
+
 .. py:currentmodule:: pytictactoe.gui.app
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Startup of the application.
 """
 
 # Copyright 2026 Hendrix Demers

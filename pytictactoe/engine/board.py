@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Players and the board on which they place their marks.
+
 .. py:currentmodule:: pytictactoe.engine.board
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Players and the board on which they place their marks.
 """
 
 # Copyright 2026 Hendrix Demers

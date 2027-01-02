@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the board.
+
 .. py:currentmodule:: tests.engine.test_board
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the board.
 """
 
 # Copyright 2026 Hendrix Demers

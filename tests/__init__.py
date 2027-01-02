@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests for project pytictactoe.
+
 .. py:currentmodule:: __init__
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests for project pytictactoe.
 """
 
 # Copyright 2026 Hendrix Demers

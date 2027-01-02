@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Game engine: the rules of Tic-Tac-Toe, without any GUI code.
+
 .. py:currentmodule:: pytictactoe.engine
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Game engine: the rules of Tic-Tac-Toe, without any GUI code.
 """
 
 # Copyright 2026 Hendrix Demers

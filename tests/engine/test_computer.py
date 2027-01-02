@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the computer player.
+
 .. py:currentmodule:: tests.engine.test_computer
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the computer player.
 """
 
 # Copyright 2026 Hendrix Demers

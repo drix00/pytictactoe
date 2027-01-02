@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Main window: settings, board, status, score and New Game button.
+
 .. py:currentmodule:: pytictactoe.gui.main_window
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Main window: settings, board, status, score and New Game button.
 """
 
 # Copyright 2026 Hendrix Demers

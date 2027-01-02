@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Widget that shows the board and reports the clicks on its cells.
+
 .. py:currentmodule:: pytictactoe.gui.board_widget
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Widget that shows the board and reports the clicks on its cells.
 """
 
 # Copyright 2026 Hendrix Demers

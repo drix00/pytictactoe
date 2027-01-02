@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests for the :py:mod:`test_pytictactoe` module.
+
 .. py:currentmodule:: test_pytictactoe
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests for the :py:mod:`test_pytictactoe` module.
 """
 
 

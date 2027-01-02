@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Run the game with ``python -m pytictactoe``.
+
 .. py:currentmodule:: pytictactoe.__main__
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Run the game with ``python -m pytictactoe``.
 """
 
 # Copyright 2026 Hendrix Demers

@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Computer player, which chooses a cell but does not play it.
+
 .. py:currentmodule:: pytictactoe.engine.computer
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Computer player, which chooses a cell but does not play it.
 """
 
 # Copyright 2026 Hendrix Demers
