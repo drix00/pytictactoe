@@ -137,8 +137,59 @@ warning, as in the continuous integration.
 ## Changes
 
 The [changelog](https://github.com/drix00/pytictactoe/blob/main/CHANGELOG.md) lists the changes of each
-version. Add each new change that matters to the users or the developers to its *Unreleased* section,
-and give this section the version number and the date when you release it.
+version. Add each new change that matters to the users or the developers to its *Unreleased* section.
+
+## Releasing a new version
+
+The version is only written in `pyproject.toml`; the code and the documentation read it from there.
+Increase the last number (`patch`) for corrections only, and the middle one (`minor`) for new features.
+These steps release version 0.3.0 as an example:
+
+1. Create the branch of the release from an up to date `main`:
+
+   ```shell
+   git switch main
+   git pull
+   git switch -c release/0.3.0
+   ```
+
+2. Increase the version, which changes `pyproject.toml` and `uv.lock`:
+
+   ```shell
+   uv version --bump minor
+   ```
+
+3. In `CHANGELOG.md`, add the title `## [0.3.0] - YYYY-MM-DD`, with the date of the release, between the
+   *Unreleased* title, which stays for the next changes, and the list of changes. At the end of the file,
+   add the link of the new version, and make the *Unreleased* link start from `v0.3.0`.
+4. Run the tests, the checks of the code and the build of the documentation, as described above.
+5. Commit, push the branch, and open a pull request:
+
+   ```shell
+   git commit -a -m "Raise the version to 0.3.0"
+   git push -u origin release/0.3.0
+   ```
+
+6. When the continuous integration passes, merge the pull request on GitHub, which also deletes the
+   branch there. Then update `main` and delete the local branch:
+
+   ```shell
+   git switch main
+   git pull --prune
+   git branch -d release/0.3.0
+   ```
+
+7. Check that the continuous integration also passes on `main`, and that the changelog has the right date.
+   Then create the tag and push it. Do not move a tag after it is pushed:
+
+   ```shell
+   git tag -a v0.3.0 -m "PyTicTacToe 0.3.0"
+   git push origin v0.3.0
+   ```
+
+8. [Create the release on GitHub](https://github.com/drix00/pytictactoe/releases/new) from this tag, with
+   the title `PyTicTacToe 0.3.0`. Use the section of the version in the changelog as the notes, followed
+   by the steps to run the game and the known limits, as in the previous release.
 
 ## License
 

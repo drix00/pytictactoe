@@ -6,6 +6,10 @@ The notable changes of each version, the most recent first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The steps to release a new version, in the README.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added
