@@ -15,6 +15,7 @@ Tests of the list of all the games and positions.
 
 # Standard library modules.
 from collections import Counter
+from math import comb, factorial
 
 # Third party modules.
 import pytest
@@ -113,3 +114,40 @@ def test_symmetric_position() -> None:
     board = parse_position("3/1X1/3 O")
 
     assert [format_position(other) for other in symmetries(board)] == ["3/1X1/3 O"] * 8
+
+
+def test_games_counted_by_hand() -> None:
+    """The calculations of the page about the mathematics give the same numbers as the program."""
+    counts = count_games()
+    full_boards_without_line = sum(board.is_full() and board.winner() is None for board in all_positions())
+
+    assert counts == {
+        (Player.X, 5): 8 * factorial(3) * 30,
+        (Player.O, 6): (6 * 18 + 2 * 20) * factorial(3) * factorial(3),
+        (Player.X, 7): 47952,
+        (Player.O, 8): 72576,
+        (Player.X, 9): 81792,
+        (None, 9): 16 * factorial(5) * factorial(4),
+    }
+    assert full_boards_without_line == 16
+
+
+def test_positions_by_number_of_marks() -> None:
+    """Until five marks, all the ways to place them are reached. Then some games are already over."""
+    reached = Counter(9 - len(board.empty_cells()) for board in all_positions())
+    limits = [comb(9, count) * comb(count, count // 2) for count in range(10)]
+
+    assert limits == [1, 9, 72, 252, 756, 1260, 1680, 1260, 630, 126]
+    assert [reached[count] for count in range(10)] == [1, 9, 72, 252, 756, 1260, 1520, 1140, 390, 78]
+
+
+def test_burnside_lemma() -> None:
+    """The average number of positions that a symmetry leaves unchanged is the number of different ones."""
+    unchanged = [0] * 8
+    for board in all_positions():
+        for index, other in enumerate(symmetries(board)):
+            unchanged[index] += format_position(other) == format_position(board)
+
+    # Each rotation, by 0, 1, 2 and 3 quarters of a turn, is followed by its reflection.
+    assert unchanged == [5478, 136, 6, 158, 42, 136, 6, 158]
+    assert sum(unchanged) == 8 * 765

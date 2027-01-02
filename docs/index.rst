@@ -8,6 +8,7 @@
    user_guide
    notation
    analysis
+   mathematics
    architecture
    api
    changelog

@@ -36,8 +36,8 @@ version = release
 
 extensions = ["myst_parser", "sphinx.ext.autodoc", "sphinx.ext.todo", "sphinx.ext.viewcode"]
 
-# Without this, MyST prints definition lists as plain text and gives no warning.
-myst_enable_extensions = ["deflist"]
+# Without these, MyST prints definition lists and formulas as plain text and gives no warning.
+myst_enable_extensions = ["deflist", "dollarmath"]
 
 # readme.rst is shown in the first page, so it must not also be a page of its own.
 exclude_patterns = ["_build", "readme.rst"]

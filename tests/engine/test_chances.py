@@ -23,7 +23,7 @@ import pytest
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine import Difficulty, Player, parse_position, result_chances
+from pytictactoe.engine import Board, Difficulty, Player, Solver, move_chances, parse_position, result_chances
 
 # Globals and constants variables.
 
@@ -85,3 +85,32 @@ def test_finished_game() -> None:
     chances = result_chances(Difficulty.EASY, Difficulty.EASY, parse_position("XXX/OO1/3 O"))
 
     assert chances == {Player.X: 1, Player.O: 0, None: 0}
+
+
+@pytest.mark.parametrize(
+    ("player_o", "mistake", "x_wins"),
+    [
+        (Difficulty.MEDIUM_BLOCKS, Fraction(2, 3), 0.775),
+        (Difficulty.MEDIUM_MISTAKES, Fraction(1, 6), 0.449),
+    ],
+)
+def test_first_reply_to_the_hard_level(player_o: Difficulty, mistake: Fraction, x_wins: float) -> None:
+    """
+    Hard wins more often against the level whose first reply is more often a mistake.
+
+    :param player_o: the level of O.
+    :param mistake: the expected chance that the first reply is a mistake.
+    :param x_wins: the expected chance that Hard wins.
+    """
+    solver = Solver()
+    total = Fraction(0)
+    for opening, opening_chance in move_chances(Board(), Difficulty.HARD, solver).items():
+        board = Board().after(opening, Player.X)
+        for reply, chance in move_chances(board, player_o, solver).items():
+            if solver.is_mistake(board, reply):
+                total += opening_chance * chance
+                lost = board.after(reply, Player.O)
+                assert result_chances(Difficulty.HARD, player_o, lost, solver)[Player.X] == 1
+
+    assert total == mistake
+    assert float(result_chances(Difficulty.HARD, player_o, solver=solver)[Player.X]) == pytest.approx(x_wins, abs=5e-4)
