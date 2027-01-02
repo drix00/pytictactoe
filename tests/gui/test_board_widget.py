@@ -140,3 +140,83 @@ def test_pointed_cell(qtbot: QtBot) -> None:
     QApplication.sendEvent(board.button(0, 1), QFocusEvent(QEvent.Type.FocusOut))
 
     assert found == [(0, 1), (2, 0), (0, 1), None]
+
+
+def send_focus(board: BoardWidget, cell: Cell, kind: QEvent.Type, reason: Qt.FocusReason) -> None:
+    """
+    Give the focus to a cell, or remove it.
+
+    :param board: the widget under test.
+    :param cell: the cell that receives the event.
+    :param kind: FocusIn or FocusOut.
+    :param reason: what moved the focus.
+    """
+    QApplication.sendEvent(board.button(*cell), QFocusEvent(kind, reason))
+
+
+def test_last_used_of_mouse_and_keyboard_points(board: BoardWidget) -> None:
+    """
+    The Tab key wins over a mouse at rest, until the mouse reaches another cell.
+
+    :param board: the widget under test, which is not shown, so that the real mouse has no effect.
+    """
+    QApplication.sendEvent(board.button(0, 0), QEnterEvent(QPointF(), QPointF(), QPointF()))
+    assert board.pointed_cell == (0, 0)
+
+    send_focus(board, (0, 1), QEvent.Type.FocusIn, Qt.FocusReason.TabFocusReason)
+    assert board.pointed_cell == (0, 1)
+
+    QApplication.sendEvent(board.button(0, 0), QEvent(QEvent.Type.Leave))
+    QApplication.sendEvent(board.button(0, 2), QEnterEvent(QPointF(), QPointF(), QPointF()))
+    assert board.pointed_cell == (0, 2)
+
+
+def test_focus_given_by_a_click_does_not_point(board: BoardWidget) -> None:
+    """
+    Nothing is pointed at when the mouse leaves the cell that it clicked.
+
+    :param board: the widget under test.
+    """
+    QApplication.sendEvent(board.button(1, 1), QEnterEvent(QPointF(), QPointF(), QPointF()))
+    send_focus(board, (1, 1), QEvent.Type.FocusIn, Qt.FocusReason.MouseFocusReason)
+    assert board.pointed_cell == (1, 1)
+
+    QApplication.sendEvent(board.button(1, 1), QEvent(QEvent.Type.Leave))
+    assert board.pointed_cell is None
+
+
+def test_click_on_the_focused_cell_does_not_point(qtbot: QtBot, board: BoardWidget) -> None:
+    """
+    A click takes over from the Tab key, although the cell already has the focus.
+
+    :param qtbot: pytest-qt fixture that sends the click.
+    :param board: the widget under test.
+    """
+    send_focus(board, (1, 1), QEvent.Type.FocusIn, Qt.FocusReason.TabFocusReason)
+    assert board.pointed_cell == (1, 1)
+
+    qtbot.mouseClick(board.button(1, 1), Qt.MouseButton.LeftButton)
+    assert board.pointed_cell is None
+
+
+@pytest.mark.parametrize("reason", [Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason])
+@pytest.mark.parametrize(
+    ("first_reason", "expected"),
+    [(Qt.FocusReason.TabFocusReason, (1, 1)), (Qt.FocusReason.MouseFocusReason, None)],
+)
+def test_coming_back_to_the_window_changes_nothing(
+    board: BoardWidget, reason: Qt.FocusReason, first_reason: Qt.FocusReason, expected: Cell | None
+) -> None:
+    """
+    The focus that comes back from another window or a menu still has its first origin.
+
+    :param board: the widget under test.
+    :param reason: why the focus leaves and comes back.
+    :param first_reason: what gave the focus to the cell at first.
+    :param expected: the pointed cell at the end.
+    """
+    send_focus(board, (1, 1), QEvent.Type.FocusIn, first_reason)
+    send_focus(board, (1, 1), QEvent.Type.FocusOut, reason)
+    send_focus(board, (1, 1), QEvent.Type.FocusIn, reason)
+
+    assert board.pointed_cell == expected

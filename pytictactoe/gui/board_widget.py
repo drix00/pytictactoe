@@ -16,7 +16,8 @@ Widget that shows the board and reports the clicks on its cells.
 # Standard library modules.
 
 # Third party modules.
-from qtpy.QtCore import QEvent, QObject, Signal
+from qtpy.QtCore import QEvent, QObject, Qt, Signal
+from qtpy.QtGui import QFocusEvent
 from qtpy.QtWidgets import QGridLayout, QPushButton, QSizePolicy, QWidget
 
 # Local modules.
@@ -31,6 +32,9 @@ CELL_STYLE = "font-size: 48px; font-weight: bold;"
 
 # Both colors are set to stay readable with light and dark system themes.
 HIGHLIGHT_STYLE = CELL_STYLE + " background-color: #2e7d32; color: white;"
+
+# The focus comes back to the same cell after these, so the person has not pointed elsewhere.
+TEMPORARY_FOCUS_REASONS = (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
 
 
 class BoardWidget(QWidget):
@@ -56,7 +60,8 @@ class BoardWidget(QWidget):
         self._buttons: dict[Cell, QPushButton] = {}
         self._highlighted: frozenset[Cell] = frozenset()
         self._cell_under_mouse: Cell | None = None
-        self._focused_cell: Cell | None = None
+        self._cell_from_keyboard: Cell | None = None
+        self._keyboard_is_last = False
         layout = QGridLayout(self)
         for row in range(BOARD_SIZE):
             for column in range(BOARD_SIZE):
@@ -71,9 +76,12 @@ class BoardWidget(QWidget):
         """
         The cell that the person points at.
 
-        :return: the cell under the mouse, or else the one that receives the keys, or else None.
+        :return: the cell under the mouse or the one reached with the keyboard. If there are both, the
+            one that was reached last. None if there is neither.
         """
-        return self._cell_under_mouse or self._focused_cell
+        if self._keyboard_is_last:
+            return self._cell_from_keyboard or self._cell_under_mouse
+        return self._cell_under_mouse or self._cell_from_keyboard
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802  # pylint: disable=invalid-name
         """
@@ -88,14 +96,15 @@ class BoardWidget(QWidget):
         match event.type():
             case QEvent.Type.Enter:
                 self._cell_under_mouse = cell
+                self._keyboard_is_last = False
             case QEvent.Type.Leave:
                 self._cell_under_mouse = None
-            case QEvent.Type.FocusIn:
-                self._focused_cell = cell
-            case QEvent.Type.FocusOut:
-                self._focused_cell = None
+            case QEvent.Type.MouseButtonPress:
+                # A click on the cell that already has the focus sends no focus event.
+                self._cell_from_keyboard = None
             case _:
-                pass
+                if isinstance(event, QFocusEvent):
+                    self._follow_focus(cell, event)
         if self.pointed_cell != before:
             self.pointed_cell_changed.emit()
         return False
@@ -143,6 +152,23 @@ class BoardWidget(QWidget):
         :return: True if the cell is highlighted.
         """
         return (row, column) in self._highlighted
+
+    def _follow_focus(self, cell: Cell | None, event: QFocusEvent) -> None:
+        """
+        Remember the cell that the keyboard has reached.
+
+        :param cell: the cell that receives or loses the focus.
+        :param event: the focus event.
+        """
+        reason = event.reason()
+        if reason in TEMPORARY_FOCUS_REASONS:
+            return
+        # A click also gives the focus, which stays on the cell after the mouse has left.
+        if event.gotFocus() and reason != Qt.FocusReason.MouseFocusReason:
+            self._cell_from_keyboard = cell
+            self._keyboard_is_last = True
+        else:
+            self._cell_from_keyboard = None
 
     def _create_button(self, row: int, column: int) -> QPushButton:
         """
