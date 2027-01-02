@@ -21,6 +21,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+from functools import partial
 
 # Third party modules.
 import pytest
@@ -177,6 +178,16 @@ def test_time_function(capsys: pytest.CaptureFixture[str]) -> None:
     assert subtract(5, right=3) == 2
     assert subtract.__name__ == "subtract"
     assert re.fullmatch(r"@time_function: subtract took \d+\.\d{3} s\n", capsys.readouterr().out)
+
+
+def test_time_function_accepts_a_callable_without_name(capsys: pytest.CaptureFixture[str]) -> None:
+    """
+    A callable such as a partial function has no name, so its description is printed.
+
+    :param capsys: pytest fixture that captures the printed text.
+    """
+    assert time_function(partial(max, 3))(5) == 5
+    assert "partial" in capsys.readouterr().out
 
 
 def test_version_matches_project_file():

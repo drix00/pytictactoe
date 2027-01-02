@@ -40,6 +40,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-qt>=4.5.0",
+    "ty>=1.5.0",
 ]
 docs = [
     "myst-parser>=5.2.1",
@@ -57,3 +58,13 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
+
+[tool.ty.src]
+include = ["pytictactoe", "tests"]
+
+[tool.ty.environment]
+# The results must not depend on the system.
+python-platform = "all"
+
+[tool.ty.terminal]
+error-on-warning = true

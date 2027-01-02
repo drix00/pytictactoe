@@ -102,6 +102,12 @@ whose settings are also in `setup.cfg`:
 uv run pylint pytictactoe tests
 ```
 
+Check the types with [ty](https://docs.astral.sh/ty/), whose settings are in `pyproject.toml`:
+
+```shell
+uv run ty check
+```
+
 ## Generating the documentation
 
 The documentation is written with [Sphinx](https://www.sphinx-doc.org/). uv installs the tools it
