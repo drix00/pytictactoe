@@ -16,6 +16,12 @@ Engine
 .. automodule:: pytictactoe.engine.solver
    :members:
 
+.. automodule:: pytictactoe.engine.enumeration
+   :members:
+
+.. automodule:: pytictactoe.engine.chances
+   :members:
+
 .. automodule:: pytictactoe.engine.notation
    :members:
 
