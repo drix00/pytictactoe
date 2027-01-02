@@ -14,6 +14,8 @@ Tests of the computer player.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+from collections import Counter
+from fractions import Fraction
 from random import Random
 
 # Third party modules.
@@ -22,7 +24,7 @@ import pytest
 # Local modules.
 
 # Project modules.
-from pytictactoe.engine import Board, Cell, Difficulty, Player, Solver, choose_move
+from pytictactoe.engine import Board, Cell, Difficulty, Player, Solver, choose_move, move_chances
 
 # Globals and constants variables.
 ALL_CELLS = [(row, column) for row in range(3) for column in range(3)]
@@ -206,3 +208,41 @@ def test_wrong_turn_is_refused(difficulty: Difficulty) -> None:
     """
     with pytest.raises(ValueError, match="turn"):
         choose_move(Board(), Player.O, difficulty)
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "expected"),
+    [
+        (Difficulty.EASY, [Fraction(1, 3)] * 3),
+        (Difficulty.MEDIUM_BLOCKS, [1, 0, 0]),
+        # One time in four, each of the three cells has the same chance.
+        (Difficulty.MEDIUM_MISTAKES, [Fraction(10, 12), Fraction(1, 12), Fraction(1, 12)]),
+        (Difficulty.HARD, [1, 0, 0]),
+    ],
+)
+def test_move_chances(difficulty: Difficulty, expected: list[Fraction]) -> None:
+    """
+    Each empty cell has the chance to be played that the level gives it.
+
+    :param difficulty: the difficulty under test.
+    :param expected: the chance of each empty cell, of which the first wins.
+    """
+    board = board_from("XX. OO. X.O")
+
+    assert move_chances(board, difficulty) == dict(zip(board.empty_cells(), expected, strict=True))
+
+
+@pytest.mark.parametrize("difficulty", list(Difficulty))
+def test_moves_follow_their_chances(difficulty: Difficulty) -> None:
+    """
+    The computer plays each cell as often as its chance says.
+
+    :param difficulty: the difficulty under test.
+    """
+    board = board_from("XX. OO. X.O")
+    rng = Random(1)
+
+    moves = Counter(choose_move(board, Player.X, difficulty, rng) for _ in range(2000))
+
+    for cell, chance in move_chances(board, difficulty).items():
+        assert moves[cell] / 2000 == pytest.approx(float(chance), abs=0.04)

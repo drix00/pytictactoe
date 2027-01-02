@@ -39,6 +39,14 @@ empty board needs 5478 positions instead of about 550 000. The Hard level plays 
 
 This works because the board is small. A larger one will need a limit on the number of moves to look at.
 
+## How the games are counted
+
+`all_games` lists the games one by one, which is slow because there are 255 168 of them. `count_games`
+gives the same totals much faster: it counts the ways to finish from each position only once.
+
+`result_chances` works in the same way, with the exact probability of each move. These probabilities come
+from `move_chances`, which `choose_move` also uses, so the chances are always those of the real levels.
+
 ## Saved settings
 
 `open_storage` opens an INI file with `QSettings`. `SettingsWidget` reads its values from it, and saves

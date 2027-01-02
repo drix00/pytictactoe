@@ -133,6 +133,15 @@ class Board:
         """
         return Board(self._marks)
 
+    def winner(self) -> Player | None:
+        """
+        Find the player who filled a line.
+
+        :return: the winner, or None if there is no winning line.
+        """
+        line = self.winning_line()
+        return None if line is None else self._marks[line[0]]
+
     def after(self, cell: Cell, player: Player) -> "Board":
         """
         Get the board after a move, without changing this one.

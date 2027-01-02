@@ -11,6 +11,8 @@ The notable changes of each version, the most recent first. The format follows
 - A notation for the cells, the positions and the games, similar to the one of chess, in the engine.
 - A solver, in the engine, that predicts the result of any position with perfect play, and finds the best
   moves and the mistakes. A game log can mark the mistakes with `?`.
+- The list and the count of all the games and positions, with their symmetries, and the exact chances of
+  each result between two levels of the computer, in the engine.
 
 ### Changed
 

@@ -187,3 +187,9 @@ def test_is_over() -> None:
     assert not Board().is_over()
     assert Board(line).is_over()
     assert Board(full).is_over()
+
+
+def test_winner() -> None:
+    """The winner is the player whose marks fill a line."""
+    assert Board().winner() is None
+    assert Board({(row, 1): Player.O for row in range(3)}).winner() is Player.O
