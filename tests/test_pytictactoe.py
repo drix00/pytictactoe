@@ -125,7 +125,7 @@ def test_source_layout_matches_tests():
 
 
 def test_required_project_files():
-    required_files = [".gitignore", "LICENSE", "pyproject.toml", "README.md", "uv.lock"]
+    required_files = [".gitignore", "CHANGELOG.md", "LICENSE", "pyproject.toml", "README.md", "uv.lock"]
 
     project_path = get_current_module_path(__file__, "../")
 
@@ -148,11 +148,20 @@ def test_required_docs_files():
     project_doc_path = get_current_module_path(__file__, "../") / "docs"
     assert project_doc_path.is_dir()
 
-    required_files = ["readme.rst", "conf.py"]
+    required_files = ["changelog.rst", "readme.rst", "conf.py"]
 
     for required_file in required_files:
         file_path = project_doc_path / required_file
         assert file_path.is_file()
+
+
+def test_changelog_describes_the_current_version() -> None:
+    """A release must not be forgotten in the changelog, where each version has its date and its link."""
+    changelog = (ROOT_PATH / "CHANGELOG.md").read_text(encoding="utf-8")
+    version = re.escape(PROJECT["version"])
+
+    assert re.search(rf"^## \[{version}\] - \d{{4}}-\d{{2}}-\d{{2}}$", changelog, re.MULTILINE)
+    assert re.search(rf"^\[{version}\]: https://\S+$", changelog, re.MULTILINE)
 
 
 def test_conformance():

@@ -8,4 +8,5 @@
    user_guide
    architecture
    api
+   changelog
    todo

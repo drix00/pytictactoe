@@ -1,0 +1,35 @@
+# Changelog
+
+The notable changes of each version, the most recent first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.2.0] - 2027-01-01
+
+### Added
+
+- Play against the computer: choose the opponent, the difficulty and your mark at the top of the window.
+- Two difficulties: Easy plays at random, and Hard never loses.
+- `pytictactoe.__version__` and the other information of the project, read from `pyproject.toml`.
+- A changelog, and a page of tasks to do in the documentation.
+- Checks of the code with flake8, pylint, ty and pyright.
+
+### Changed
+
+- A change of the opponent, the difficulty or the mark starts a new round and resets the score.
+- The documentation opens on the README, which replaces the separate page of the rules.
+
+## [0.1.0] - 2026-12-29
+
+### Added
+
+- Tic-Tac-Toe for two players on the same computer, in a Qt window that shows whose turn it is, the
+  result, the winning line and the score.
+- Game engine in pure Python, independent of the window.
+- Documentation with the rules, a user guide, the architecture and the API reference.
+
+[Unreleased]: https://github.com/drix00/pytictactoe/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/drix00/pytictactoe/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/drix00/pytictactoe/releases/tag/v0.1.0
