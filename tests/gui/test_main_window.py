@@ -23,6 +23,7 @@ from qtpy.QtCore import Qt
 # Local modules.
 
 # Project modules.
+from pytictactoe.engine import Difficulty
 from pytictactoe.gui.main_window import MainWindow
 
 # Globals and constants variables.
@@ -323,7 +324,7 @@ def test_changed_setting_resets_the_score(qtbot: QtBot, window: MainWindow, box:
 
 
 @pytest.mark.parametrize("mark", ["X", "O"])
-@pytest.mark.parametrize("difficulty", ["Easy", "Hard"])
+@pytest.mark.parametrize("difficulty", [difficulty.value for difficulty in Difficulty])
 def test_whole_round_against_the_computer(qtbot: QtBot, window: MainWindow, mark: str, difficulty: str) -> None:
     """
     A round always ends, and Hard does not lose.
@@ -340,5 +341,5 @@ def test_whole_round_against_the_computer(qtbot: QtBot, window: MainWindow, mark
         click(qtbot, window, [divmod(marks(window).index("."), 3)])
         wait_for_computer(qtbot, window)
 
-    results = {"Computer wins!", "Draw!"} | ({"You win!"} if difficulty == "Easy" else set())
+    results = {"Computer wins!", "Draw!"} | (set() if difficulty == "Hard" else {"You win!"})
     assert window.status_label.text() in results

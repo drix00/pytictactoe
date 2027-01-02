@@ -18,8 +18,12 @@ uv run pytictactoe
 The settings are at the top of the window:
 
 - **Opponent:** another player on the same computer, which is the default, or the computer.
-- **Difficulty:** on *Easy*, the computer plays at random. On *Hard*, it never loses, so your best
-  result is a draw.
+- **Difficulty:** how well the computer plays.
+  - *Easy* plays at random.
+  - *Medium (wins and blocks)* completes its line or blocks yours, and plays at random otherwise. It
+    only sees the next move, so you can beat it with two threats at once.
+  - *Medium (sometimes wrong)* plays like *Hard*, but one time in four it plays at random.
+  - *Hard* never loses, so your best result is a draw.
 - **You play:** your mark against the computer. X always starts, so the computer plays first if you
   choose O.
 
