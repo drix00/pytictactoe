@@ -14,11 +14,12 @@ Tests of the main window, played with mouse clicks.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+from pathlib import Path
 
 # Third party modules.
 import pytest
 from pytestqt.qtbot import QtBot
-from qtpy.QtCore import Qt
+from qtpy.QtCore import QSettings, Qt
 
 # Local modules.
 
@@ -343,3 +344,23 @@ def test_whole_round_against_the_computer(qtbot: QtBot, window: MainWindow, mark
 
     results = {"Computer wins!", "Draw!"} | (set() if difficulty == "Hard" else {"You win!"})
     assert window.status_label.text() in results
+
+
+def test_computer_starts_with_the_saved_settings(qtbot: QtBot, tmp_path: Path) -> None:
+    """
+    If the person chose O in the last session, the computer plays first without any click.
+
+    :param qtbot: pytest-qt fixture that closes the window after the test.
+    :param tmp_path: pytest fixture with a temporary folder, to not change the real settings.
+    """
+    storage = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    storage.setValue("game/opponent", "COMPUTER")
+    storage.setValue("game/mark", "O")
+
+    window = MainWindow(storage=storage)
+    qtbot.addWidget(window)
+
+    assert window.score_label.text() == "You: 0   Computer: 0   Draws: 0"
+    assert window.status_label.text() == "Computer to play"
+    wait_for_computer(qtbot, window)
+    assert sorted(marks(window)) == sorted("X........")

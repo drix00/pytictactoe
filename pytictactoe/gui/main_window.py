@@ -16,7 +16,7 @@ Main window: settings, board, status, score and New Game button.
 # Standard library modules.
 
 # Third party modules.
-from qtpy.QtCore import Qt, QTimer
+from qtpy.QtCore import QSettings, Qt, QTimer
 from qtpy.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidget
 
 # Local modules.
@@ -36,11 +36,12 @@ COMPUTER_DELAY_MS = 500
 class MainWindow(QMainWindow):
     """Window that sends the clicks to the game engine and shows its state."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, storage: QSettings | None = None) -> None:
         """
         Create the window with a new round and no score.
 
         :param parent: the parent widget, if any.
+        :param storage: where the settings are saved, or None to not save them.
         """
         super().__init__(parent)
         self._game = Game()
@@ -51,7 +52,7 @@ class MainWindow(QMainWindow):
         # pylint does not see that the compiled Qt signals have a connect method.
         self.computer_timer.timeout.connect(self._play_computer)  # pylint: disable=no-member
 
-        self.settings = SettingsWidget()
+        self.settings = SettingsWidget(storage=storage)
         self.settings.changed.connect(self._change_settings)
         self.status_label = QLabel()
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -66,7 +67,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Tic-Tac-Toe")
         self._create_layout()
         self._reset_score()
-        self._refresh()
+        # With the saved settings, the computer may have to play first.
+        self._continue_round()
 
     def _create_layout(self) -> None:
         """Stack the widgets, and give the extra space to the board."""

@@ -14,10 +14,12 @@ Tests of the game settings.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+from pathlib import Path
 
 # Third party modules.
 import pytest
 from pytestqt.qtbot import QtBot
+from qtpy.QtCore import QSettings
 
 # Local modules.
 
@@ -87,3 +89,49 @@ def test_each_change_is_reported_once(qtbot: QtBot, settings: SettingsWidget) ->
             box.setCurrentText(text)
         with qtbot.assertNotEmitted(settings.changed):
             box.setCurrentText(text)
+
+
+def test_choices_are_saved(qtbot: QtBot, tmp_path: Path) -> None:
+    """
+    A new widget starts with the choices of the previous one.
+
+    :param qtbot: pytest-qt fixture that closes the widgets after the test.
+    :param tmp_path: pytest fixture with a temporary folder, to not change the real settings.
+    """
+    path = str(tmp_path / "settings.ini")
+    storage = QSettings(path, QSettings.Format.IniFormat)
+    first = SettingsWidget(storage=storage)
+    qtbot.addWidget(first)
+    first.opponent_box.setCurrentText("Computer")
+    first.difficulty_box.setCurrentText(Difficulty.MEDIUM_BLOCKS.value)
+    first.mark_box.setCurrentText("O")
+    storage.sync()
+
+    saved = QSettings(path, QSettings.Format.IniFormat)
+    second = SettingsWidget(storage=saved)
+    qtbot.addWidget(second)
+
+    assert second.computer is Player.X
+    assert second.difficulty is Difficulty.MEDIUM_BLOCKS
+    assert second.difficulty_box.isEnabled()
+    # The name does not change if the text of the list is improved later.
+    assert saved.value("game/difficulty") == "MEDIUM_BLOCKS"
+
+
+def test_unknown_saved_values_are_ignored(qtbot: QtBot, tmp_path: Path) -> None:
+    """
+    A damaged file, or the one of another version, gives the default settings.
+
+    :param qtbot: pytest-qt fixture that closes the widget after the test.
+    :param tmp_path: pytest fixture with a temporary folder, to not change the real settings.
+    """
+    storage = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    for key in ("opponent", "difficulty", "mark"):
+        storage.setValue(f"game/{key}", "unknown")
+
+    widget = SettingsWidget(storage=storage)
+    qtbot.addWidget(widget)
+
+    assert widget.computer is None
+    assert widget.difficulty is Difficulty.EASY
+    assert widget.mark_box.currentText() == "X"
