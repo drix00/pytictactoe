@@ -28,6 +28,12 @@ Engine
 .. automodule:: pytictactoe.engine.game_log
    :members:
 
+Analysis
+--------
+
+.. automodule:: pytictactoe.analysis
+   :members:
+
 GUI
 ---
 

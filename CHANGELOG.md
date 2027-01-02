@@ -13,6 +13,7 @@ The notable changes of each version, the most recent first. The format follows
   moves and the mistakes. A game log can mark the mistakes with `?`.
 - The list and the count of all the games and positions, with their symmetries, and the exact chances of
   each result between two levels of the computer, in the engine.
+- The command `pytictactoe-analyze`, to study a position, a game or the whole game in the terminal.
 
 ### Changed
 

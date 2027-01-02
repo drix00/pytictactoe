@@ -7,6 +7,7 @@
 
    user_guide
    notation
+   analysis
    architecture
    api
    changelog
