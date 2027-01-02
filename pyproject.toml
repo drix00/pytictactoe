@@ -1,6 +1,6 @@
 [project]
 name = "pytictactoe"
-version = "0.1.0"
+version = "0.2.0"
 description = "Tic-Tac-Toe game with a Qt GUI"
 readme = "README.md"
 authors = [
