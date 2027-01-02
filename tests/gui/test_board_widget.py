@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests for the :py:mod:`pytictactoe.gui.board_widget` module.
+
 .. py:currentmodule:: tests.gui.test_board_widget
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests for the :py:mod:`pytictactoe.gui.board_widget` module.
 """
 
 

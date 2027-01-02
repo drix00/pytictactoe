@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Qt GUI of the game.
+
 .. py:currentmodule:: pytictactoe.gui
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Qt GUI of the game.
 """
 
 # Copyright 2026 Hendrix Demers

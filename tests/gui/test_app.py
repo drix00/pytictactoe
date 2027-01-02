@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the application startup.
+
 .. py:currentmodule:: tests.gui.test_app
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the application startup.
 """
 
 # Copyright 2026 Hendrix Demers

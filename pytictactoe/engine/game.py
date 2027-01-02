@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Turns, move validation and result of a round.
+
 .. py:currentmodule:: pytictactoe.engine.game
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Turns, move validation and result of a round.
 """
 
 # Copyright 2026 Hendrix Demers

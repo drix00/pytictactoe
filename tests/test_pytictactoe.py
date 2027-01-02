@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests for the :py:mod:`test_pytictactoe` module.
+
 .. py:currentmodule:: test_pytictactoe
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests for the :py:mod:`test_pytictactoe` module.
 """
 
 
@@ -15,14 +15,15 @@ Tests for the :py:mod:`test_pytictactoe` module.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+import re
 import tomllib
 from pathlib import Path
 import runpy
 import subprocess
 import sys
+from functools import partial
 
 # Third party modules.
-import pycodestyle
 import pytest
 import qtpy
 from pytestqt.qtbot import QtBot
@@ -155,17 +156,38 @@ def test_required_docs_files():
 
 
 def test_conformance():
-    """Test that we conform to PEP-8."""
-    parent_path = get_current_module_path(__file__, "../")
-    configuration_file_path = parent_path / "setup.cfg"
-    style = pycodestyle.StyleGuide(config_file=configuration_file_path, quiet=False)
+    """The code follows PEP 8 and the other rules of flake8, which are set in setup.cfg."""
+    result = subprocess.run(
+        [sys.executable, "-m", "flake8", project_name, "tests"],
+        cwd=ROOT_PATH, capture_output=True, text=True, check=False,
+    )
 
-    for folder in (project_name, "tests"):
-        file_paths = sorted((parent_path / folder).rglob("*.py"))
-        # A wrong folder name must fail, not pass because there is nothing to check.
-        assert file_paths, f"No Python file found in {folder} folder."
-        result = style.check_files(file_paths)
-        assert result.total_errors == 0, f"Found code style errors (and warnings) in {folder} folder."
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_time_function(capsys: pytest.CaptureFixture[str]) -> None:
+    """
+    The decorated function gives the same result, keeps its name, and prints its time.
+
+    :param capsys: pytest fixture that captures the printed text.
+    """
+    @time_function
+    def subtract(left: int, right: int) -> int:
+        return left - right
+
+    assert subtract(5, right=3) == 2
+    assert subtract.__name__ == "subtract"
+    assert re.fullmatch(r"@time_function: subtract took \d+\.\d{3} s\n", capsys.readouterr().out)
+
+
+def test_time_function_accepts_a_callable_without_name(capsys: pytest.CaptureFixture[str]) -> None:
+    """
+    A callable such as a partial function has no name, so its description is printed.
+
+    :param capsys: pytest fixture that captures the printed text.
+    """
+    assert time_function(partial(max, 3))(5) == 5
+    assert "partial" in capsys.readouterr().out
 
 
 def test_version_matches_project_file():
@@ -210,7 +232,7 @@ def test_package_can_be_imported_without_metadata() -> None:
     """The game must start from a source checkout or a frozen build that has no metadata."""
     # No check=True, so a failure shows the error of the interpreter.
     result = subprocess.run(
-        [sys.executable, "-c", MISSING_METADATA_CODE], capture_output=True, text=True
+        [sys.executable, "-c", MISSING_METADATA_CODE], capture_output=True, text=True, check=False
     )
 
     assert result.returncode == 0, result.stderr

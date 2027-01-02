@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Sphinx configuration.
+
 .. py:currentmodule:: docs.conf
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Sphinx configuration.
 """
 
 # Copyright 2026 Hendrix Demers

@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the computer player.
+
 .. py:currentmodule:: tests.engine.test_computer
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the computer player.
 """
 
 # Copyright 2026 Hendrix Demers
@@ -55,7 +55,9 @@ def results_against_all_replies(board: Board, player: Player, computer: Player, 
     """
     line = board.winning_line()
     if line is not None:
-        return {board.get(*line[0]).value}
+        winner = board.get(*line[0])
+        assert winner is not None
+        return {winner.value}
     if board.is_full():
         return {"draw"}
     key = "".join("." if (mark := board.get(*cell)) is None else mark.value for cell in ALL_CELLS)

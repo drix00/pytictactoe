@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Widget to choose the opponent.
+
 .. py:currentmodule:: pytictactoe.gui.settings_widget
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Widget to choose the opponent.
 """
 
 # Copyright 2027 Hendrix Demers
@@ -65,7 +65,9 @@ class SettingsWidget(QWidget):
 
         :return: the chosen difficulty, which has no effect with two persons.
         """
-        return self.difficulty_box.currentData()
+        # Qt does not know the type of the data of a box.
+        difficulty: Difficulty = self.difficulty_box.currentData()
+        return difficulty
 
     def _add_box(self, layout: QHBoxLayout, title: str, items: dict[str, object]) -> QComboBox:
         """
@@ -80,7 +82,8 @@ class SettingsWidget(QWidget):
         for text, value in items.items():
             box.addItem(text, value)
         # Connected after the items are added, because the first one changes the index.
-        box.currentIndexChanged.connect(self._on_change)
+        # pylint does not see that the compiled Qt signals have a connect method.
+        box.currentIndexChanged.connect(self._on_change)  # pylint: disable=no-member
         label = QLabel(title, self)
         label.setBuddy(box)
         layout.addWidget(label)

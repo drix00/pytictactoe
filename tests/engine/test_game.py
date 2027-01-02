@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the game rules.
+
 .. py:currentmodule:: tests.engine.test_game
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the game rules.
 """
 
 # Copyright 2026 Hendrix Demers

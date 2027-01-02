@@ -78,6 +78,50 @@ uv run pytest tests/engine
 uv run pytest tests/gui
 ```
 
+## Checking the code
+
+Check the style with [flake8](https://flake8.pycqa.org/), as in the continuous integration:
+
+```shell
+uv run flake8 pytictactoe tests
+```
+
+flake8 runs these tools, and its settings are in `setup.cfg`:
+
+- `pycodestyle`: the PEP 8 style;
+- `pyflakes`: mistakes, such as unused imports;
+- `mccabe`: functions that are too complex;
+- `flake8-docstrings`: missing or badly formatted docstrings;
+- `pep8-naming`: the names of the classes, functions and variables;
+- `flake8-annotations`: missing type hints.
+
+Look for mistakes and code that is hard to maintain with [pylint](https://pylint.readthedocs.io/),
+whose settings are also in `setup.cfg`:
+
+```shell
+uv run pylint pytictactoe tests
+```
+
+Check the types with [ty](https://docs.astral.sh/ty/), whose settings are in `pyproject.toml`:
+
+```shell
+uv run ty check
+```
+
+Check them also with [pyright](https://microsoft.github.io/pyright/), which is strict for the
+`pytictactoe` package. Its settings are in `pyproject.toml` too:
+
+```shell
+uv run pyright
+```
+
+From time to time, look for other type errors with [mypy](https://mypy-lang.org/). It is not a
+dependency of the project, and it does not have to pass:
+
+```shell
+uv run --with mypy mypy --strict --always-false=PYQT5 --always-false=PYSIDE2 --always-false=PYQT6 --always-true=PYSIDE6 pytictactoe
+```
+
 ## Generating the documentation
 
 The documentation is written with [Sphinx](https://www.sphinx-doc.org/). uv installs the tools it

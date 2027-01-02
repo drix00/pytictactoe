@@ -10,7 +10,7 @@ engine does not know that the GUI exists.
 
 `pytictactoe.gui`
 : The Qt window. `BoardWidget` shows the cells and reports the clicks. `SettingsWidget` gives the
-  opponent. `MainWindow` connects them to the engine, and keeps the score.
+  opponent, and `ScoreLabel` keeps the score. `MainWindow` connects them to the engine.
 
 ## What happens on a click
 
@@ -18,7 +18,7 @@ engine does not know that the GUI exists.
 2. `MainWindow` calls `Game.play`.
 3. If the move is against the rules, `Game` raises `InvalidMoveError` and the window ignores the
    click.
-4. Otherwise, the window updates the score if the round is over, and shows the new state of the
+4. Otherwise, the window adds the result to the score if the round is over, and shows the new state of the
    game.
 
 ## When the computer plays

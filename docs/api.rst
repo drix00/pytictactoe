@@ -24,6 +24,10 @@ GUI
    :members:
    :show-inheritance:
 
+.. automodule:: pytictactoe.gui.score_label
+   :members:
+   :show-inheritance:
+
 .. automodule:: pytictactoe.gui.main_window
    :members:
    :show-inheritance:

@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the main window, played with mouse clicks.
+
 .. py:currentmodule:: tests.gui.test_main_window
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the main window, played with mouse clicks.
 """
 
 # Copyright 2026 Hendrix Demers

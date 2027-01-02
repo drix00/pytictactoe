@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Tests of the game settings.
+
 .. py:currentmodule:: tests.gui.test_settings_widget
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Tests of the game settings.
 """
 
 # Copyright 2027 Hendrix Demers

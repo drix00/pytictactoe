@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
+Main window: settings, board, status, score and New Game button.
+
 .. py:currentmodule:: pytictactoe.gui.main_window
 .. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
-Main window: settings, board, status, score and New Game button.
 """
 
 # Copyright 2026 Hendrix Demers
@@ -24,6 +24,7 @@ from qtpy.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidge
 # Project modules.
 from pytictactoe.engine import BOARD_SIZE, Game, GameStatus, InvalidMoveError, Player, choose_move
 from pytictactoe.gui.board_widget import BoardWidget
+from pytictactoe.gui.score_label import ScoreLabel
 from pytictactoe.gui.settings_widget import SettingsWidget
 
 # Globals and constants variables.
@@ -43,12 +44,12 @@ class MainWindow(QMainWindow):
         """
         super().__init__(parent)
         self._game = Game()
-        self._reset_score()
 
         self.computer_timer = QTimer(self)
         self.computer_timer.setSingleShot(True)
         self.computer_timer.setInterval(COMPUTER_DELAY_MS)
-        self.computer_timer.timeout.connect(self._play_computer)
+        # pylint does not see that the compiled Qt signals have a connect method.
+        self.computer_timer.timeout.connect(self._play_computer)  # pylint: disable=no-member
 
         self.settings = SettingsWidget()
         self.settings.changed.connect(self._change_settings)
@@ -57,13 +58,14 @@ class MainWindow(QMainWindow):
         self.status_label.setStyleSheet("font-size: 24px;")
         self.board = BoardWidget()
         self.board.cell_clicked.connect(self._play_person)
-        self.score_label = QLabel()
-        self.score_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.score_label = ScoreLabel()
         self.new_game_button = QPushButton("&New Game")
-        self.new_game_button.clicked.connect(self._start_new_game)
+        # pylint does not see that the compiled Qt signals have a connect method.
+        self.new_game_button.clicked.connect(self._start_new_game)  # pylint: disable=no-member
 
         self.setWindowTitle("Tic-Tac-Toe")
         self._create_layout()
+        self._reset_score()
         self._refresh()
 
     def _create_layout(self) -> None:
@@ -127,8 +129,9 @@ class MainWindow(QMainWindow):
 
     def _reset_score(self) -> None:
         """Forget the results of the previous rounds."""
-        self._wins = dict.fromkeys(Player, 0)
-        self._draws = 0
+        # The person is first against the computer, whatever their mark.
+        players = sorted(Player, key=lambda player: player is self.settings.computer)
+        self.score_label.reset({player: self._name(player) for player in players})
 
     def _start_new_game(self) -> None:
         """Start a new round and keep the score."""
@@ -139,10 +142,8 @@ class MainWindow(QMainWindow):
 
     def _update_score(self) -> None:
         """Count the round if the last move ended it."""
-        if self._game.winner is not None:
-            self._wins[self._game.winner] += 1
-        elif self._game.status is GameStatus.DRAW:
-            self._draws += 1
+        if self._game.status is not GameStatus.IN_PROGRESS:
+            self.score_label.add_result(self._game.winner)
 
     def _refresh(self) -> None:
         """Show the state of the game."""
@@ -151,10 +152,6 @@ class MainWindow(QMainWindow):
                 self.board.set_mark(row, column, self._game.mark_at(row, column))
         self.board.highlight(self._game.winning_line)
         self.status_label.setText(self._status_text())
-        # The person is first against the computer, whatever their mark.
-        players = sorted(Player, key=lambda player: player is self.settings.computer)
-        wins = "   ".join(f"{self._name(player)}: {self._wins[player]}" for player in players)
-        self.score_label.setText(f"{wins}   Draws: {self._draws}")
 
     def _name(self, player: Player) -> str:
         """

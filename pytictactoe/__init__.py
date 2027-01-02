@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 """
-.. py:currentmodule:: pytictactoe
-.. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
-
 Tic-Tac-Toe game for two players on the same computer, or for one player against the computer.
 
 The rules are in :py:mod:`pytictactoe.engine`, which does not depend on Qt, and the window is in
 :py:mod:`pytictactoe.gui`. This module gives the project information written in ``pyproject.toml``.
+
+.. py:currentmodule:: pytictactoe
+.. moduleauthor:: Hendrix Demers <hendrix.demers@mail.mcgill.ca>
 """
 
 # Copyright 2026 Hendrix Demers
@@ -70,14 +70,22 @@ def get_current_module_path(module_path: str, relative_path: str = "") -> Path:
     return file_path
 
 
-def time_function[**P, R](function: Callable[P, R]) -> Callable[P, R]:
-    """Print the time taken by each call of the decorated function."""
+# pydocstyle does not understand the type parameters, and misses the docstring.
+def time_function[**P, R](function: Callable[P, R]) -> Callable[P, R]:  # noqa: D103
+    """
+    Print the time taken by each call of the decorated function.
+
+    :param function: the function to measure.
+    :return: a function that does the same, and prints its time after each call.
+    """
     @wraps(function)
-    def measure_elapse_time(*args: P.args, **kwargs: P.kwargs) -> R:
+    def measure_elapse_time(*args: P.args, **kwargs: P.kwargs) -> R:  # noqa: D103
         time_start_s = time.perf_counter()
         results = function(*args, **kwargs)
         time_end_s = time.perf_counter()
         elapse_time_s = time_end_s - time_start_s
-        print("@time_function: {} took {:.3f} s".format(function.__name__, elapse_time_s))
+        # Some callables have no name, such as the partial functions.
+        name = getattr(function, "__name__", repr(function))
+        print(f"@time_function: {name} took {elapse_time_s:.3f} s")
         return results
     return measure_elapse_time
