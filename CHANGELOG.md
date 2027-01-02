@@ -16,6 +16,7 @@ The notable changes of each version, the most recent first. The format follows
 - The command `pytictactoe-analyze`, to study a position, a game or the whole game in the terminal.
 - In the window, the moves of the round and the prediction of its result, which are hidden by default, and
   buttons to copy or save the game.
+- A page of the documentation that explains the mathematics of the game.
 
 ### Changed
 

@@ -183,3 +183,29 @@ def test_text_of_a_prediction(prediction: Prediction, text: str) -> None:
     :param text: the expected text.
     """
     assert str(prediction) == text
+
+
+@pytest.mark.parametrize(
+    ("move", "winner", "replies"),
+    [
+        ("a2", Player.O, {"b2": Player.O, "c2": None}),
+        ("b2", None, {"a2": Player.X, "c2": None}),
+        ("c2", Player.X, {}),
+    ],
+)
+def test_example_of_the_documentation(move: str, winner: Player | None, replies: dict[str, Player | None]) -> None:
+    """
+    The example solved by hand in the page about the mathematics is right.
+
+    :param move: a move of X.
+    :param winner: the predicted winner after this move.
+    :param replies: the predicted winner after each reply of O.
+    """
+    solver = Solver()
+    board = parse_position("XOX/OOX/3 X")
+    after = board.after(parse_cell(move), Player.X)
+
+    assert solver.predict(after).winner is winner
+    if replies:
+        found = {cell: prediction.winner for cell, prediction in solver.evaluate_moves(after).items()}
+        assert found == {parse_cell(reply): result for reply, result in replies.items()}
