@@ -29,6 +29,12 @@ The settings are at the top of the window:
 
 A change of any setting starts a new round and resets the score.
 
+The settings, and the size and the position of the window, are kept for the next time you start the
+game. They are in the file `pytictactoe.ini`, which you can delete to get the default ones again:
+
+- Windows: `%APPDATA%\pytictactoe\pytictactoe.ini`
+- Linux and macOS: `~/.config/pytictactoe/pytictactoe.ini`
+
 ## Play
 
 ```{image} images/win.png

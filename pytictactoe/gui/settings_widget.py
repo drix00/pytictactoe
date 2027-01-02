@@ -14,9 +14,10 @@ Widget to choose the opponent.
 # SPDX-License-Identifier: MIT
 
 # Standard library modules.
+from enum import Enum
 
 # Third party modules.
-from qtpy.QtCore import Signal
+from qtpy.QtCore import QSettings, Signal
 from qtpy.QtWidgets import QComboBox, QHBoxLayout, QLabel, QWidget
 
 # Local modules.
@@ -27,26 +28,35 @@ from pytictactoe.engine import Difficulty, Player
 # Globals and constants variables.
 
 
+class Opponent(Enum):
+    """Who plays against the person, whose value is the text to show."""
+
+    PERSON = "Another player"
+    COMPUTER = "Computer"
+
+
 class SettingsWidget(QWidget):
     """
     Choice of the opponent, and of the difficulty and the mark of the person against the computer.
 
-    The widget emits ``changed`` after each change of a setting.
+    The widget emits ``changed`` after each change of a setting, and saves the new value.
     """
 
     changed = Signal()
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, storage: QSettings | None = None) -> None:
         """
-        Create the settings for two players.
+        Create the settings with the saved values, or for two players if there are none.
 
         :param parent: the parent widget, if any.
+        :param storage: where the values are saved, or None to not save them.
         """
         super().__init__(parent)
+        self._storage = storage
         layout = QHBoxLayout(self)
-        self.opponent_box = self._add_box(layout, "&Opponent:", {"Another player": False, "Computer": True})
-        self.difficulty_box = self._add_box(layout, "&Difficulty:", {item.value: item for item in Difficulty})
-        self.mark_box = self._add_box(layout, "&You play:", {player.value: player for player in Player})
+        self.opponent_box = self._add_box(layout, "&Opponent:", "game/opponent", Opponent)
+        self.difficulty_box = self._add_box(layout, "&Difficulty:", "game/difficulty", Difficulty)
+        self.mark_box = self._add_box(layout, "&You play:", "game/mark", Player)
         self._enable_boxes()
 
     @property
@@ -56,7 +66,9 @@ class SettingsWidget(QWidget):
 
         :return: the mark of the computer, or None if there are two persons.
         """
-        return self.mark_box.currentData().opponent if self.opponent_box.currentData() else None
+        # Qt does not know the type of the data of a box.
+        person: Player = self.mark_box.currentData()
+        return person.opponent if self.opponent_box.currentData() is Opponent.COMPUTER else None
 
     @property
     def difficulty(self) -> Difficulty:
@@ -69,29 +81,41 @@ class SettingsWidget(QWidget):
         difficulty: Difficulty = self.difficulty_box.currentData()
         return difficulty
 
-    def _add_box(self, layout: QHBoxLayout, title: str, items: dict[str, object]) -> QComboBox:
+    def _add_box(self, layout: QHBoxLayout, title: str, key: str, choices: type[Enum]) -> QComboBox:
         """
         Add a setting to the widget.
 
         :param layout: the layout that receives the setting.
         :param title: text of the label, with its keyboard shortcut.
-        :param items: the text and the value of each choice. The first is the default.
+        :param key: name of the setting in the storage.
+        :param choices: the choices, whose values are the texts to show. The first is the default.
         :return: the box that contains the choices.
         """
         box = QComboBox(self)
-        for text, value in items.items():
-            box.addItem(text, value)
-        # Connected after the items are added, because the first one changes the index.
+        saved_name = None if self._storage is None else self._storage.value(key)
+        for choice in choices:
+            box.addItem(choice.value, choice)
+            if choice.name == saved_name:
+                box.setCurrentIndex(box.count() - 1)
+        # Connected at the end, because the lines above also change the index.
         # pylint does not see that the compiled Qt signals have a connect method.
-        box.currentIndexChanged.connect(self._on_change)  # pylint: disable=no-member
+        box.currentIndexChanged.connect(lambda: self._on_change(key, box))  # pylint: disable=no-member
         label = QLabel(title, self)
         label.setBuddy(box)
         layout.addWidget(label)
         layout.addWidget(box, stretch=1)
         return box
 
-    def _on_change(self) -> None:
-        """Update the boxes, then report the change."""
+    def _on_change(self, key: str, box: QComboBox) -> None:
+        """
+        Save the new value, update the boxes, then report the change.
+
+        :param key: name of the setting in the storage.
+        :param box: the box that changed.
+        """
+        if self._storage is not None:
+            # The name is saved, not the text, which can change in another version.
+            self._storage.setValue(key, box.currentData().name)
         self._enable_boxes()
         self.changed.emit()
 

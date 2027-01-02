@@ -30,6 +30,13 @@ round or a changed setting stops the timer, so that a late move is never played 
 
 The GUI never decides if a move is valid or who won, so another interface can use the engine as it is.
 
+## Saved settings
+
+`open_storage` opens an INI file with `QSettings`. `SettingsWidget` reads its values from it, and saves
+each change by the name of the choice, such as `MEDIUM_BLOCKS`, so that its text can change in another
+version. Unknown values are ignored. `main` saves the geometry of the window when the game is closed.
+The tests use a temporary file, and a `MainWindow` created without storage saves nothing.
+
 ## Qt binding
 
 The code imports Qt only through QtPy. QtPy tries PyQt5 first, so `pytictactoe.gui` sets `QT_API` to
