@@ -61,8 +61,10 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         self.status_label.setStyleSheet("font-size: 24px;")
         self.board = BoardWidget()
         self.board.cell_clicked.connect(self._play_person)
+        self.board.pointed_cell_changed.connect(self._show_statistics)
         self.score_label = ScoreLabel()
         self.game_log = GameLogWidget(storage=storage)
+        self.game_log.options.changed.connect(self._show_statistics)
         self.new_game_button = QPushButton("&New Game")
         # pylint does not see that the compiled Qt signals have a connect method.
         self.new_game_button.clicked.connect(self._start_new_game)  # pylint: disable=no-member
@@ -159,6 +161,11 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         self.board.highlight(self._game.winning_line)
         self.status_label.setText(self._status_text())
         self.game_log.show_log(GameLog(self._game.moves, self._log_tags()))
+        self._show_statistics()
+
+    def _show_statistics(self) -> None:
+        """Show the statistics of the cell that the person points at, if they can play."""
+        self.game_log.point_at(None if self._is_computer_turn() else self.board.pointed_cell)
 
     def _log_tags(self) -> dict[str, str]:
         """

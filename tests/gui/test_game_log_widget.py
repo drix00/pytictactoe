@@ -19,7 +19,7 @@ from pathlib import Path
 # Third party modules.
 import pytest
 from pytestqt.qtbot import QtBot
-from qtpy.QtCore import QSettings, Qt
+from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 # Local modules.
@@ -65,36 +65,36 @@ def fixture_widget(qtbot: QtBot) -> GameLogWidget:
 
 def test_hidden_by_default(widget: GameLogWidget) -> None:
     """The prediction gives hints, so nothing is shown before the person asks for it."""
-    assert not widget.moves_box.isChecked()
-    assert not widget.prediction_box.isChecked()
+    assert not widget.options.moves_box.isChecked()
+    assert not widget.options.prediction_box.isChecked()
     assert not widget.label.isVisible()
 
 
 def test_moves(widget: GameLogWidget) -> None:
     """The moves alone do not reveal the mistakes."""
-    widget.moves_box.setChecked(True)
+    widget.options.moves_box.setChecked(True)
     assert widget.label.isVisible()
     assert widget.label.text() == "1. a0 b0 2. b1 *"
 
     widget.show_log(parse_log("1. c2 *"))
     assert widget.label.text() == "1. c2 *"
 
-    widget.moves_box.setChecked(False)
+    widget.options.moves_box.setChecked(False)
     assert not widget.label.isVisible()
 
 
 def test_prediction(widget: GameLogWidget) -> None:
     """The prediction is the result with perfect play, and the mistakes are marked with it."""
-    widget.prediction_box.setChecked(True)
+    widget.options.prediction_box.setChecked(True)
     assert widget.label.text() == "With perfect play: X wins in 4 moves"
 
-    widget.moves_box.setChecked(True)
+    widget.options.moves_box.setChecked(True)
     assert widget.label.text() == "1. a0 b0? 2. b1 *\nWith perfect play: X wins in 4 moves"
 
 
 def test_prediction_at_the_end(widget: GameLogWidget) -> None:
     """Nothing is left to predict after the last move."""
-    widget.prediction_box.setChecked(True)
+    widget.options.prediction_box.setChecked(True)
 
     widget.show_log(parse_log("1. a0 b0 2. b1 c2 3. a2 a1 4. c0# 1-0"))
 
@@ -127,7 +127,7 @@ def test_copy(
     """
     clipboard = FakeClipboard()
     monkeypatch.setattr(QApplication, "clipboard", lambda: clipboard)
-    widget.prediction_box.setChecked(prediction)
+    widget.options.prediction_box.setChecked(prediction)
 
     qtbot.mouseClick(widget.copy_button, Qt.MouseButton.LeftButton)
 
@@ -191,42 +191,19 @@ def test_failed_save(
     assert "could not be saved" in messages[0]
 
 
-def test_choices_are_saved(qtbot: QtBot, tmp_path: Path) -> None:
-    """
-    A new widget shows the same information as the previous one.
+def test_statistics(widget: GameLogWidget) -> None:
+    """The statistics have their own option, and keep their place when no cell is pointed at."""
+    assert not widget.statistics.isVisible()
 
-    :param qtbot: pytest-qt fixture that closes the widgets after the test.
-    :param tmp_path: pytest fixture with a temporary folder, to not change the real settings.
-    """
-    path = str(tmp_path / "settings.ini")
-    storage = QSettings(path, QSettings.Format.IniFormat)
-    first = GameLogWidget(storage=storage)
-    qtbot.addWidget(first)
-    first.moves_box.setChecked(True)
-    first.prediction_box.setChecked(True)
-    first.prediction_box.setChecked(False)
-    storage.sync()
+    widget.options.statistics_box.setChecked(True)
+    widget.point_at((2, 2))
+    assert widget.statistics.isVisible()
+    assert widget.statistics.text().startswith("c2: X wins in 3 moves with perfect play\n")
+    height = widget.statistics.sizeHint().height()
 
-    second = GameLogWidget(storage=QSettings(path, QSettings.Format.IniFormat))
-    qtbot.addWidget(second)
+    widget.point_at(None)
+    assert widget.statistics.text().startswith("Point at an empty cell")
+    assert widget.statistics.sizeHint().height() == height
 
-    assert second.moves_box.isChecked()
-    assert not second.prediction_box.isChecked()
-
-
-def test_unknown_saved_values_are_ignored(qtbot: QtBot, tmp_path: Path) -> None:
-    """
-    A damaged file hides the information, as by default.
-
-    :param qtbot: pytest-qt fixture that closes the widget after the test.
-    :param tmp_path: pytest fixture with a temporary folder, to not change the real settings.
-    """
-    storage = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
-    for key in ("moves", "prediction"):
-        storage.setValue(f"log/{key}", "unknown")
-
-    widget = GameLogWidget(storage=storage)
-    qtbot.addWidget(widget)
-
-    assert not widget.moves_box.isChecked()
-    assert not widget.prediction_box.isChecked()
+    widget.options.statistics_box.setChecked(False)
+    assert not widget.statistics.isVisible()

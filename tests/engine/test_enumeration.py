@@ -15,6 +15,7 @@ Tests of the list of all the games and positions.
 
 # Standard library modules.
 from collections import Counter
+from fractions import Fraction
 from math import comb, factorial
 
 # Third party modules.
@@ -24,8 +25,8 @@ import pytest
 
 # Project modules.
 from pytictactoe.engine import (
-    Board, GameLog, Player, all_games, all_positions, canonical, count_games, format_position, parse_position,
-    symmetries,
+    Board, GameCounter, GameLog, Player, all_games, all_positions, canonical, count_games, format_position,
+    parse_position, symmetries,
 )
 
 # Globals and constants variables.
@@ -151,3 +152,25 @@ def test_burnside_lemma() -> None:
     # Each rotation, by 0, 1, 2 and 3 quarters of a turn, is followed by its reflection.
     assert unchanged == [5478, 136, 6, 158, 42, 136, 6, 158]
     assert sum(unchanged) == 8 * 765
+
+
+def test_counter_remembers_the_positions() -> None:
+    """The same counter gives the right numbers for several positions, and their shares."""
+    counter = GameCounter()
+    first = Board().after((1, 1), Player.X)
+
+    assert counter.count(Board()) == count_games()
+    assert counter.count(first) == count_games(first)
+    # The numbers of games that start in the center.
+    assert counter.shares(first) == {
+        Player.X: Fraction(15648, 25872), Player.O: Fraction(5616, 25872), None: Fraction(4608, 25872),
+    }
+
+
+def test_returned_count_can_be_changed() -> None:
+    """A change of the answer does not change what the counter remembers."""
+    counter = GameCounter()
+
+    counter.count(Board()).clear()
+
+    assert counter.count(Board()).total() == 255168

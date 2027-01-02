@@ -23,7 +23,9 @@ Game engine: the rules of Tic-Tac-Toe, without any GUI code.
 from pytictactoe.engine.board import BOARD_SIZE, Board, Cell, Line, Player
 from pytictactoe.engine.chances import result_chances
 from pytictactoe.engine.computer import Difficulty, choose_move, move_chances
-from pytictactoe.engine.enumeration import all_games, all_positions, canonical, count_games, symmetries
+from pytictactoe.engine.enumeration import (
+    GameCounter, all_games, all_positions, canonical, count_games, symmetries,
+)
 from pytictactoe.engine.game import Game, GameStatus, InvalidMoveError
 from pytictactoe.engine.game_log import GameLog, format_log, format_moves, parse_log
 from pytictactoe.engine.notation import NotationError, format_cell, format_position, parse_cell, parse_position
@@ -36,6 +38,7 @@ __all__ = [
     "Cell",
     "Difficulty",
     "Game",
+    "GameCounter",
     "GameLog",
     "GameStatus",
     "InvalidMoveError",

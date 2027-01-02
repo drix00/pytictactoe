@@ -19,7 +19,9 @@ Tests for the :py:mod:`pytictactoe.gui.board_widget` module.
 # Third party modules.
 import pytest
 from pytestqt.qtbot import QtBot
-from qtpy.QtCore import Qt
+from qtpy.QtCore import QEvent, QPointF, Qt
+from qtpy.QtGui import QEnterEvent, QFocusEvent
+from qtpy.QtWidgets import QApplication
 
 # Local modules.
 
@@ -117,3 +119,24 @@ def test_only_the_last_line_is_highlighted(board: BoardWidget) -> None:
 
     board.highlight(None)
     assert not highlighted(board)
+
+
+def test_pointed_cell(qtbot: QtBot) -> None:
+    """
+    The cell under the mouse is reported, or else the one that the keyboard has reached.
+
+    :param qtbot: pytest-qt fixture that closes the widget after the test.
+    """
+    # The widget is not shown, so that the real mouse has no effect.
+    board = BoardWidget()
+    qtbot.addWidget(board)
+    found: list[Cell | None] = []
+    board.pointed_cell_changed.connect(lambda: found.append(board.pointed_cell))
+    assert board.pointed_cell is None
+
+    QApplication.sendEvent(board.button(0, 1), QFocusEvent(QEvent.Type.FocusIn))
+    QApplication.sendEvent(board.button(2, 0), QEnterEvent(QPointF(), QPointF(), QPointF()))
+    QApplication.sendEvent(board.button(2, 0), QEvent(QEvent.Type.Leave))
+    QApplication.sendEvent(board.button(0, 1), QFocusEvent(QEvent.Type.FocusOut))
+
+    assert found == [(0, 1), (2, 0), (0, 1), None]

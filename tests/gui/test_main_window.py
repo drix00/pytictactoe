@@ -19,7 +19,9 @@ from pathlib import Path
 # Third party modules.
 import pytest
 from pytestqt.qtbot import QtBot
-from qtpy.QtCore import QSettings, Qt
+from qtpy.QtCore import QEvent, QPointF, QSettings, Qt
+from qtpy.QtGui import QEnterEvent
+from qtpy.QtWidgets import QApplication
 
 # Local modules.
 
@@ -376,7 +378,7 @@ def test_moves_are_shown(qtbot: QtBot, window: MainWindow) -> None:
     click(qtbot, window, X_WINS)
     score = window.score_label.text()
 
-    window.game_log.moves_box.setChecked(True)
+    window.game_log.options.moves_box.setChecked(True)
     assert window.game_log.label.text() == "1. a0 a1 2. b0 b1 3. c0# 1-0"
     assert window.score_label.text() == score
 
@@ -402,3 +404,48 @@ def test_log_names_the_players(qtbot: QtBot, window: MainWindow, mark: str, name
     choose_computer(window, mark)
 
     assert window.game_log.log_text().startswith(names)
+
+
+def test_statistics_follow_the_mouse(qtbot: QtBot) -> None:
+    """
+    The statistics change with the cell under the mouse, and after each move.
+
+    :param qtbot: pytest-qt fixture that sends the clicks.
+    """
+    # The window is not shown, so that the real mouse has no effect.
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.game_log.options.statistics_box.setChecked(True)
+    statistics = window.game_log.statistics
+    center = window.board.button(1, 1)
+
+    QApplication.sendEvent(center, QEnterEvent(QPointF(), QPointF(), QPointF()))
+    assert statistics.text().startswith("b1: draw with perfect play")
+
+    # The cell is still under the mouse, but is not empty anymore.
+    click(qtbot, window, [(1, 1)])
+    assert statistics.text().startswith("Point at an empty cell")
+
+    QApplication.sendEvent(center, QEvent(QEvent.Type.Leave))
+    QApplication.sendEvent(window.board.button(0, 1), QEnterEvent(QPointF(), QPointF(), QPointF()))
+    assert statistics.text().startswith("b0: X wins in 5 moves with perfect play")
+
+
+def test_no_statistics_during_the_turn_of_the_computer(qtbot: QtBot) -> None:
+    """
+    The person cannot play now, so there is no cell to study until the computer has played.
+
+    :param qtbot: pytest-qt fixture that waits for the computer.
+    """
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.game_log.options.statistics_box.setChecked(True)
+    corner = window.board.button(0, 0)
+    QApplication.sendEvent(corner, QEnterEvent(QPointF(), QPointF(), QPointF()))
+
+    choose_computer(window, "O")
+    assert window.game_log.statistics.text().startswith("Point at an empty cell")
+
+    wait_for_computer(qtbot, window)
+    expected = "Point at" if corner.text() else "a0: "
+    assert window.game_log.statistics.text().startswith(expected)
