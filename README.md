@@ -134,6 +134,12 @@ uv run --group docs sphinx-build -W -b html docs docs/_build/html
 Then open `docs/_build/html/index.html` in a browser. The `-W` option makes the build fail on any
 warning, as in the continuous integration.
 
+## Changes
+
+The [changelog](https://github.com/drix00/pytictactoe/blob/main/CHANGELOG.md) lists the changes of each
+version. Add each new change that matters to the users or the developers to its *Unreleased* section,
+and give this section the version number and the date when you release it.
+
 ## License
 
 MIT License, see [LICENSE](https://github.com/drix00/pytictactoe/blob/main/LICENSE).
